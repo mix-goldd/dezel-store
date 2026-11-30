@@ -75,3 +75,11 @@ create policy "admins manage product images" on storage.objects for all to authe
 
 -- غيّر الإيميل ده لإيميلك (نفس إيميل المستخدم اللي هتنشئه في Authentication)
 insert into public.admins (email) values ('your-email@example.com') on conflict do nothing;
+
+-- المحتوى القابل للتعديل (اتضاف للمشروع مباشرة)
+create table if not exists public.site_content (key text primary key, en text not null default '', ar text not null default '');
+alter table public.site_content enable row level security;
+drop policy if exists "public reads site content" on public.site_content;
+create policy "public reads site content" on public.site_content for select using (true);
+drop policy if exists "admins manage site content" on public.site_content;
+create policy "admins manage site content" on public.site_content for all to authenticated using (exists (select 1 from public.admins a where a.email = auth.jwt() ->> 'email')) with check (exists (select 1 from public.admins a where a.email = auth.jwt() ->> 'email'));

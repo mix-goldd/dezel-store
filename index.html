@@ -1461,6 +1461,33 @@
   .hx-dots button.on::after { background: #e8935a; transform: scale(1.5); }
   @media (min-width: 993px) { .hx { transform: scale(1.15); transform-origin: 50% 100%; margin-bottom: 16px; } }
   @media (prefers-reduced-motion: reduce) { .hx-slide.on .hx-float { animation: none; } }
+  /* ========== HOME BANNERS (auto-sliding) ========== */
+  .bn { position: relative; width: 100%; height: min(82vh, 600px); min-height: 440px; overflow: hidden; background: #0a0a0a; }
+  .bn[hidden] { display: none; }
+  .bn-track { display: flex; height: 100%; direction: ltr; transition: transform .7s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+  .bn-slide { flex: 0 0 100%; position: relative; height: 100%; cursor: pointer; overflow: hidden; }
+  .bn-slide > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bn-slide::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,8,8,.9) 0%, rgba(8,8,8,.05) 52%, rgba(8,8,8,.5) 100%); pointer-events: none; }
+  .bn-prod > img { object-fit: contain; height: calc(100% - 190px); margin-top: 84px; -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 62% 60% at 50% 50%, #000 58%, transparent 100%); }
+  .bn-ov { position: absolute; z-index: 2; left: 0; right: 0; bottom: 54px; padding: 0 26px; direction: ltr; text-align: left; }
+  html[lang="ar"] .bn-ov { direction: rtl; text-align: right; }
+  .bn-badge { display: inline-block; padding: 5px 14px; border: 1px solid #e8935a; border-radius: 30px; color: #e8935a; font-size: 12px; letter-spacing: .14em; margin-bottom: 12px; background: rgba(8,8,8,.55); }
+  .bn-title { font-family: 'Cormorant Garamond', serif; font-size: 34px; font-weight: 300; line-height: 1.15; color: var(--white); margin-bottom: 6px; }
+  .bn-sub { font-size: 14px; line-height: 1.7; color: rgba(240,236,230,.8); margin-bottom: 14px; max-width: 520px; }
+  .bn-price { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--gold-light); margin-bottom: 14px; }
+  .bn-price s { font-size: 18px; color: var(--muted); margin-inline-start: 10px; }
+  .bn-btn { display: inline-block; padding: 13px 30px; background: var(--gold); color: #080808; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; }
+  .bn-dots { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 2px; z-index: 3; direction: ltr; }
+  .bn-dots button { width: 28px; height: 28px; background: none; border: none; cursor: pointer; position: relative; }
+  .bn-dots button::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: rgba(240,236,230,.35); transition: background .3s, transform .3s; }
+  .bn-dots button.on::after { background: #e8935a; transform: scale(1.4); }
+  html[lang="ar"] .bn-title { font-size: 30px; }
+  html[lang="ar"] .bn-btn { font-size: 15px; }
+  @media (min-width: 993px) { .bn-title { font-size: 52px; } .bn-ov { padding: 0 8%; bottom: 80px; } }
+  @media (prefers-reduced-motion: reduce) { .bn-track { transition: none; } }
+  .dz-off { display: block; margin-top: 4px; font-size: 12px; color: #e8935a; }
+  .dz-off s, .dp-off s { color: var(--muted); margin-inline-start: 8px; }
+  .dp-off { font-size: 15px; color: #e8935a; margin: -14px 0 18px; }
 </style>
 </head>
 <body>
@@ -1484,8 +1511,8 @@
     <button class="menu-drawer-close" id="closeMenu">CLOSE</button>
   </div>
   <div class="menu-links">
-    <a href="#">Shop</a><a href="#">Collections</a><a href="#">About</a>
-    <a href="#">Exclusive</a><a href="#">Fragrance</a>
+    <a href="#" data-cms="nav.shop">Shop</a><a href="#" data-cms="nav.collections">Collections</a><a href="#" data-cms="nav.about">About</a>
+    <a href="#" data-cms="nav.exclusive">Exclusive</a><a href="#" data-cms="nav.fragrance">Fragrance</a>
   </div>
 </div>
 
@@ -1574,7 +1601,7 @@
   <div class="invoice-view" id="invoiceView">
     <div class="invoice-content" id="invoiceContent">
       <div class="invoice-logo">DÉZEL</div>
-      <div class="invoice-subtitle">Exclusive Scents · Invoice</div>
+      <div class="invoice-subtitle" data-cms="inv.sub">Exclusive Scents · Invoice</div>
       <div class="invoice-divider"></div>
       <div class="invoice-label">Order Number</div>
       <div class="invoice-value" id="invNo">—</div>
@@ -1597,7 +1624,7 @@
         <span class="invoice-total-label">Total</span>
         <span class="invoice-total-amount" id="invTotal">$0</span>
       </div>
-      <div class="invoice-footer">Thank you for choosing DÉZEL</div>
+      <div class="invoice-footer" data-cms="inv.thanks">Thank you for choosing DÉZEL</div>
     </div>
     <button class="btn-download" id="downloadInvoice">Download Invoice</button>
     <a class="btn-download" id="waOrder" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Send on WhatsApp</a>
@@ -1615,14 +1642,14 @@
 <!-- Announcement ticker -->
 <div class="ticker-wrap">
   <div class="ticker">
-    <span>Free Shipping on orders above $150</span>
-    <span>Exclusive Limited Editions Available</span>
-    <span>New Collection: Noir Absolut</span>
-    <span>Handcrafted in Grasse, France</span>
-    <span>Free Shipping on orders above $150</span>
-    <span>Exclusive Limited Editions Available</span>
-    <span>New Collection: Noir Absolut</span>
-    <span>Handcrafted in Grasse, France</span>
+    <span data-cms="tk.0">Free Shipping on orders above $150</span>
+    <span data-cms="tk.1">Exclusive Limited Editions Available</span>
+    <span data-cms="tk.2">New Collection: Noir Absolut</span>
+    <span data-cms="tk.3">Handcrafted in Grasse, France</span>
+    <span data-cms="tk.0">Free Shipping on orders above $150</span>
+    <span data-cms="tk.1">Exclusive Limited Editions Available</span>
+    <span data-cms="tk.2">New Collection: Noir Absolut</span>
+    <span data-cms="tk.3">Handcrafted in Grasse, France</span>
   </div>
 </div>
 
@@ -1634,12 +1661,12 @@
     </svg>
   </button>
   <ul class="nav-links">
-    <li><a href="#">Shop</a></li><li><a href="#">Collections</a></li><li><a href="#">About</a></li>
+    <li><a href="#" data-cms="nav.shop">Shop</a></li><li><a href="#" data-cms="nav.collections">Collections</a></li><li><a href="#" data-cms="nav.about">About</a></li>
   </ul>
   <a class="nav-logo" href="#">DÉZEL</a>
   <div class="nav-right">
     <ul class="nav-links" style="margin-right:10px">
-      <li><a href="#">Exclusive</a></li><li><a href="#">Fragrance</a></li>
+      <li><a href="#" data-cms="nav.exclusive">Exclusive</a></li><li><a href="#" data-cms="nav.fragrance">Fragrance</a></li>
     </ul>
     <button class="lang-btn" aria-label="Language">عربي</button>
     <button class="nav-icon" id="searchBtn" aria-label="Search">
@@ -1657,6 +1684,10 @@
 </nav>
 
 <!-- HERO -->
+<section class="bn" id="bn" hidden aria-label="Banners">
+  <div class="bn-track" id="bnTrack"></div>
+  <div class="bn-dots" id="bnDots"></div>
+</section>
 <section class="hero">
   <div class="hero-arches">
     <div class="arch"><div class="arch-inner"></div></div>
@@ -1665,7 +1696,7 @@
   </div>
   <div class="hero-tagline-left fade-in">
     <h1><span>EXCLUSIVE</span><span>SCENTS.</span></h1>
-    <a class="hero-cta" href="#shop">Discover Now</a>
+    <a class="hero-cta" href="#shop" data-cms="hero.cta1">Discover Now</a>
   </div>
   <div class="hero-content">
     <svg class="hero-bottle bottle-svg" viewBox="0 0 200 320" xmlns="http://www.w3.org/2000/svg">
@@ -1711,13 +1742,13 @@
   </div>
   <div class="hero-tagline-right fade-in">
     <h1><span>EXCLUSIVE</span><span>SCENTS.</span></h1>
-    <a class="hero-cta" href="#shop">Explore</a>
+    <a class="hero-cta" href="#shop" data-cms="hero.cta2">Explore</a>
   </div>
 </section>
 
 <!-- BEST SELLERS -->
 <section class="best-sellers" id="shop">
-  <div class="section-label fade-in"><span>Best Sellers</span></div>
+  <div class="section-label fade-in"><span data-cms="shop.title">Best Sellers</span></div>
   <div class="products-grid">
     <div class="product-card fade-in">
       <div class="product-number">01</div>
@@ -1769,56 +1800,56 @@
 
 <!-- LUXURY COLLECTIONS -->
 <section class="collections">
-  <div class="collections-title fade-in">Luxury<br><em>Collections.</em></div>
+  <div class="collections-title fade-in" data-cms="col.t1">Luxury<br><em data-cms="col.t2">Collections.</em></div>
   <div class="collections-grid">
     <div class="collection-card fade-in">
       <div class="col-bg col-women"><div style="position:absolute; top:30%; left:50%; transform:translate(-50%,-50%); width:200px; height:200px; background:radial-gradient(ellipse, rgba(200,145,90,0.1), transparent 70%);"></div></div>
       <svg class="col-bottle" viewBox="0 0 100 160" width="120" xmlns="http://www.w3.org/2000/svg"><rect x="38" y="2" width="24" height="18" rx="3" fill="#c8915a"/><rect x="44" y="20" width="12" height="12" rx="1" fill="#1a1a1a"/><rect x="12" y="32" width="76" height="118" rx="6" fill="#252020"/><rect x="20" y="55" width="60" height="66" rx="2" fill="rgba(200,145,90,0.12)" stroke="rgba(200,145,90,0.3)" stroke-width="0.5"/><text x="50" y="88" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="9" fill="#c8915a" letter-spacing="2">DÉZEL</text><text x="50" y="102" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="4.5" fill="#7a6050" letter-spacing="2">ROSE</text></svg>
-      <div class="collection-label"><span class="collection-cat">For Her</span><div class="collection-name">Women's</div><span class="collection-explore">Explore Collection <svg viewBox="0 0 24 24" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></span></div>
+      <div class="collection-label"><span class="collection-cat" data-cms="col.0.tag">For Her</span><div class="collection-name" data-cms="col.0.name">Women's</div><span class="collection-explore" data-cms="col.link">Explore Collection <svg viewBox="0 0 24 24" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></span></div>
     </div>
     <div class="collection-card fade-in" style="transition-delay:0.1s">
       <div class="col-bg col-men"><div style="position:absolute; top:30%; left:50%; transform:translate(-50%,-50%); width:200px; height:200px; background:radial-gradient(ellipse, rgba(90,120,200,0.07), transparent 70%);"></div></div>
       <svg class="col-bottle" viewBox="0 0 100 160" width="100" xmlns="http://www.w3.org/2000/svg"><rect x="34" y="2" width="32" height="6" rx="2" fill="#c8915a"/><rect x="32" y="8" width="36" height="22" rx="2" fill="#9a6030"/><rect x="40" y="30" width="20" height="10" rx="1" fill="#111"/><rect x="8" y="40" width="84" height="112" rx="4" fill="#1a1a20"/><rect x="16" y="58" width="68" height="66" rx="2" fill="rgba(0,0,0,0.4)" stroke="rgba(200,145,90,0.25)" stroke-width="0.5"/><text x="50" y="92" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="9" fill="#c8915a" letter-spacing="2">DÉZEL</text><text x="50" y="106" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="4.5" fill="#6a5a4a" letter-spacing="2">HOMME</text></svg>
-      <div class="collection-label"><span class="collection-cat">For Him</span><div class="collection-name">Men's</div><span class="collection-explore">Explore Collection <svg viewBox="0 0 24 24" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></span></div>
+      <div class="collection-label"><span class="collection-cat" data-cms="col.1.tag">For Him</span><div class="collection-name" data-cms="col.1.name">Men's</div><span class="collection-explore" data-cms="col.link">Explore Collection <svg viewBox="0 0 24 24" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></span></div>
     </div>
     <div class="collection-card fade-in" style="transition-delay:0.2s">
       <div class="col-bg col-unisex"></div>
       <div style="position:absolute; inset:0; background: radial-gradient(ellipse at 30% 20%, rgba(200,145,90,0.15) 0%, transparent 50%), radial-gradient(ellipse at 70% 80%, rgba(60,30,10,0.5) 0%, transparent 60%); z-index:1;"></div>
       <svg class="col-bottle" style="z-index:2" viewBox="0 0 100 160" width="110" xmlns="http://www.w3.org/2000/svg"><rect x="30" y="32" width="40" height="118" rx="8" fill="#1e1510"/><rect x="38" y="2" width="24" height="32" rx="4" fill="#b87840"/><rect x="34" y="34" width="8" height="80" rx="4" fill="rgba(200,145,90,0.06)"/><rect x="36" y="62" width="28" height="58" rx="2" fill="rgba(200,90,20,0.18)" stroke="rgba(200,145,90,0.3)" stroke-width="0.5"/><text x="50" y="93" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="8" fill="#e08040" letter-spacing="2">DÉZEL</text><text x="50" y="108" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="4" fill="#8a5a30" letter-spacing="2">UNISEX</text></svg>
-      <div class="collection-label" style="z-index:2; position:relative;"><span class="collection-cat">Genderless</span><div class="collection-name">Unisex</div><span class="collection-explore">Explore Collection <svg viewBox="0 0 24 24" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></span></div>
+      <div class="collection-label" style="z-index:2; position:relative;"><span class="collection-cat" data-cms="col.2.tag">Genderless</span><div class="collection-name" data-cms="col.2.name">Unisex</div><span class="collection-explore" data-cms="col.link">Explore Collection <svg viewBox="0 0 24 24" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg></span></div>
     </div>
   </div>
 </section>
 
 <!-- BLOG -->
 <section class="blog">
-  <div class="section-label fade-in"><span>The Atelier</span></div>
+  <div class="section-label fade-in"><span data-cms="jr.title">The Atelier</span></div>
   <div class="blog-grid">
     <div class="blog-featured fade-in">
       <div class="bf-img"><svg viewBox="0 0 300 400" width="240" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="bfg" cx="50%" cy="50%"><stop offset="0%" style="stop-color:#c8915a; stop-opacity:0.2"/><stop offset="100%" style="stop-color:#080808; stop-opacity:1"/></radialGradient></defs><rect width="300" height="400" fill="url(#bfg)"/><rect x="80" y="60" width="140" height="280" rx="12" fill="#1a1510" opacity="0.8"/><rect x="100" y="20" width="100" height="50" rx="8" fill="#c8915a" opacity="0.7"/><rect x="100" y="130" width="100" height="140" rx="3" fill="rgba(200,145,90,0.15)" stroke="rgba(200,145,90,0.4)" stroke-width="1"/><text x="150" y="200" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="20" fill="#c8915a" letter-spacing="3">DÉZEL</text><text x="150" y="222" text-anchor="middle" font-family="Montserrat,sans-serif" font-size="8" fill="#7a6050" letter-spacing="3">PARFUM</text></svg></div>
-      <div class="bf-content"><span class="blog-tag">Behind the Scent</span><div class="blog-title">The Art of Perfumery</div><p class="blog-excerpt">Deep inside our atelier in Grasse, where the air itself carries the weight of centuries of tradition...</p></div>
+      <div class="bf-content"><span class="blog-tag" data-cms="a.0.tag">Behind the Scent</span><div class="blog-title" data-cms="a.0.title">The Art of Perfumery</div><p class="blog-excerpt" data-cms="a.0.text">Deep inside our atelier in Grasse, where the air itself carries the weight of centuries of tradition...</p></div>
     </div>
     <div class="blog-list">
-      <div class="blog-item fade-in"><div class="blog-item-img" style="background:linear-gradient(135deg,#1a1208,#0e0905);"><svg viewBox="0 0 90 90" width="90" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="90" fill="#1a1208"/><rect x="25" y="15" width="40" height="60" rx="5" fill="#2a1e10"/><rect x="32" y="10" width="26" height="12" rx="3" fill="#c8915a" opacity="0.8"/></svg></div><div class="blog-item-text"><span class="blog-tag">Ingredients</span><div class="blog-title">Rare Oud from Laos</div><p class="blog-excerpt" style="font-size:10px;color:#6a6560;">Sourced ethically from ancient agarwood trees...</p></div></div>
-      <div class="blog-item fade-in" style="transition-delay:0.1s"><div class="blog-item-img" style="background:linear-gradient(135deg,#10141a,#08090e);"><svg viewBox="0 0 90 90" width="90" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="90" fill="#10141a"/><rect x="30" y="20" width="30" height="50" rx="4" fill="#18202a"/><rect x="34" y="14" width="22" height="10" rx="3" fill="#8090c8" opacity="0.6"/></svg></div><div class="blog-item-text"><span class="blog-tag">Collection</span><div class="blog-title">Nuit Étoilée</div><p class="blog-excerpt" style="font-size:10px;color:#6a6560;">A celestial composition with crisp aldehydes...</p></div></div>
-      <div class="blog-item fade-in" style="transition-delay:0.2s"><div class="blog-item-img" style="background:linear-gradient(135deg,#180a10,#0e0608);"><svg viewBox="0 0 90 90" width="90" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="90" fill="#180a10"/><rect x="28" y="18" width="34" height="54" rx="5" fill="#221018"/><rect x="32" y="12" width="26" height="10" rx="3" fill="#c86080" opacity="0.6"/></svg></div><div class="blog-item-text"><span class="blog-tag">Exclusives</span><div class="blog-title">Rose de Mai</div><p class="blog-excerpt" style="font-size:10px;color:#6a6560;">Hand-picked at dawn in the fields of Grasse...</p></div></div>
+      <div class="blog-item fade-in"><div class="blog-item-img" style="background:linear-gradient(135deg,#1a1208,#0e0905);"><svg viewBox="0 0 90 90" width="90" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="90" fill="#1a1208"/><rect x="25" y="15" width="40" height="60" rx="5" fill="#2a1e10"/><rect x="32" y="10" width="26" height="12" rx="3" fill="#c8915a" opacity="0.8"/></svg></div><div class="blog-item-text"><span class="blog-tag" data-cms="a.1.tag">Ingredients</span><div class="blog-title" data-cms="a.1.title">Rare Oud from Laos</div><p class="blog-excerpt" data-cms="a.1.text" style="font-size:10px;color:#6a6560;">Sourced ethically from ancient agarwood trees...</p></div></div>
+      <div class="blog-item fade-in" style="transition-delay:0.1s"><div class="blog-item-img" style="background:linear-gradient(135deg,#10141a,#08090e);"><svg viewBox="0 0 90 90" width="90" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="90" fill="#10141a"/><rect x="30" y="20" width="30" height="50" rx="4" fill="#18202a"/><rect x="34" y="14" width="22" height="10" rx="3" fill="#8090c8" opacity="0.6"/></svg></div><div class="blog-item-text"><span class="blog-tag" data-cms="a.2.tag">Collection</span><div class="blog-title" data-cms="a.2.title">Nuit Étoilée</div><p class="blog-excerpt" data-cms="a.2.text" style="font-size:10px;color:#6a6560;">A celestial composition with crisp aldehydes...</p></div></div>
+      <div class="blog-item fade-in" style="transition-delay:0.2s"><div class="blog-item-img" style="background:linear-gradient(135deg,#180a10,#0e0608);"><svg viewBox="0 0 90 90" width="90" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="90" fill="#180a10"/><rect x="28" y="18" width="34" height="54" rx="5" fill="#221018"/><rect x="32" y="12" width="26" height="10" rx="3" fill="#c86080" opacity="0.6"/></svg></div><div class="blog-item-text"><span class="blog-tag" data-cms="a.3.tag">Exclusives</span><div class="blog-title" data-cms="a.3.title">Rose de Mai</div><p class="blog-excerpt" data-cms="a.3.text" style="font-size:10px;color:#6a6560;">Hand-picked at dawn in the fields of Grasse...</p></div></div>
     </div>
   </div>
 </section>
 
 <!-- NEWSLETTER -->
 <section class="newsletter">
-  <div class="section-label fade-in"><span>Stay Informed</span></div>
-  <div class="newsletter-title fade-in">Scent the Moment</div>
-  <p class="newsletter-sub fade-in">Join our exclusive circle. Early access, private events, and more.</p>
+  <div class="section-label fade-in"><span data-cms="nl.label">Stay Informed</span></div>
+  <div class="newsletter-title fade-in" data-cms="nl.title">Scent the Moment</div>
+  <p class="newsletter-sub fade-in" data-cms="nl.sub">Join our exclusive circle. Early access, private events, and more.</p>
   <div class="newsletter-form fade-in"><input type="email" placeholder="Your email address"><button>Subscribe</button></div>
 </section>
 
 <!-- FOOTER -->
 <footer>
   <div class="footer-logo">DÉZEL</div>
-  <div class="footer-copy">© 2025 Dézel Parfums. All rights reserved.</div>
-  <div class="footer-socials"><a href="#">Instagram</a><a href="#">Pinterest</a><a href="#">Facebook</a></div>
+  <div class="footer-copy" data-cms="ft.copy">© 2025 Dézel Parfums. All rights reserved.</div>
+  <div class="footer-socials"><a href="#" data-cms-url="url.instagram">Instagram</a><a href="#" data-cms-url="url.pinterest">Pinterest</a><a href="#" data-cms-url="url.facebook">Facebook</a></div>
 </footer>
 
 <script>
@@ -2185,8 +2216,6 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     { en: 'Our most concentrated extrait. Deep leather and violet over a base of rich patchouli and dark woods.', ar: 'أعلى تركيز في مجموعتنا. جلد عميق وبنفسج فوق قاعدة من الباتشولي الغني والأخشاب الداكنة.',
       n: [['Pink Pepper', 'Iris'], ['Leather', 'Violet'], ['Patchouli', 'Dark Woods']], na: [['فلفل وردي', 'سوسن'], ['جلد', 'بنفسج'], ['باتشولي', 'أخشاب داكنة']] }
   ];
-  let dzCategoryRows = [];
-  let dzRemoteDataReady = !(window.DEZEL && DEZEL.url);
   const dzArticles = [
     ['Behind the Scent', 'The Art of Perfumery', 'Every DÉZEL fragrance begins in Grasse, where our perfumers spend months balancing rare raw materials by hand. Each blend rests for weeks, then is refined until it feels inevitable.', 'تبدأ كل رائحة من DÉZEL في غراس، حيث يقضي صنّاع العطور شهورًا في موازنة خامات نادرة يدويًا. يُترك كل مزيج أسابيع ليهدأ، ثم يُصقل حتى يبلغ كماله.'],
     ['Ingredients', 'Rare Oud from Laos', 'Harvested from ancient agarwood trees and aged for years, this oud brings a smoky, resinous depth that no synthetic can imitate.', 'يُحصد من أشجار العود العتيقة ويُعتَّق لسنوات، ليمنح عمقًا دخانيًا راتنجيًا لا يُقلّده أي مركّب صناعي.'],
@@ -2194,6 +2223,8 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     ['Exclusives', 'Rose de Mai', 'Hand-picked at dawn in the fields of Grasse, the May rose is pressed within hours to keep its soft, honeyed bloom.', 'تُقطف باليد فجرًا في حقول غراس، وتُعصر وردة مايو خلال ساعات لتحتفظ بعبيرها العسلي الناعم.']
   ];
   const dzPage = document.getElementById('detailPage'), dzBody = document.getElementById('dzBody');
+  let dzCategoryRows = [];
+  let dzRemoteDataReady = !(window.DEZEL && DEZEL.url);
   function dzSuggest(skip, title) {
     const cards = [...document.querySelectorAll('.product-card')];
     const box = document.createElement('section');
@@ -2295,6 +2326,8 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     try { localStorage.setItem('dezelLang', l); } catch (e) {}
     dzRoute();
     if (window.dzSyncSelect) window.dzSyncSelect();
+    if (window.dzCmsLang) window.dzCmsLang();
+    if (window.bnLang) window.bnLang();
   }
   new MutationObserver(ms => { if (dzLang === 'ar') ms.forEach(m => m.addedNodes.forEach(n => dzTrTree(n))); }).observe(document.body, { childList: true, subtree: true });
   const dzVeil = document.createElement('div');
@@ -2318,10 +2351,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
   }
   document.addEventListener('click', e => { if (e.target.closest('.lang-btn')) dzSwitch(dzLang === 'ar' ? 'en' : 'ar'); });
   window.addEventListener('load', () => { if (document.fonts) document.fonts.load('400 16px Cairo', 'عربي'); });
-  document.getElementById('dzBack').addEventListener('click', () => {
-    if (location.pathname !== '/') { history.pushState({}, '', '/'); dzRoute(); }
-    else location.hash = '';
-  });
+  document.getElementById('dzBack').addEventListener('click', () => { if (location.pathname !== '/') { history.pushState({}, '', '/'); dzRoute(); } else location.hash = ''; });
   // ===== More products: watches, phone cases, accessories =====
   Object.assign(dzAR, { 'All': 'الكل', 'Watches': 'ساعات', 'Phone Cases': 'جرابات الهاتف', 'Accessories': 'إكسسوارات', 'Material': 'الخامة', 'Size': 'المقاس', 'Warranty': 'الضمان', '✦ Added': '✦ تمت الإضافة' });
   const dzSv = '<svg class="product-img bottle-svg" viewBox="0 0 160 240" xmlns="http://www.w3.org/2000/svg">';
@@ -2396,7 +2426,6 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
   });
   document.querySelectorAll('.blog-featured, .blog-item').forEach((c, i) => c.addEventListener('click', () => { location.hash = '#/journal/' + i; }));
   window.addEventListener('hashchange', dzRoute);
-  window.addEventListener('popstate', dzRoute);
   let dzSaved = null; try { dzSaved = localStorage.getItem('dezelLang'); } catch (e) {}
   const dzStart = dzSaved || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
   if (dzStart === 'ar') dzSetLang('ar');
@@ -2487,8 +2516,8 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     dzCategoryRows = Array.isArray(cats) ? cats : [];
     cats.forEach(c => { by[c.slug] = c; dzAR[c.name_en] = c.name_ar; });
     if (cats.length) rows = rows.filter(r => by[r.cat]);
+    dzRows = rows;
     if (!rows.length) { dzRemoteDataReady = true; dzRoute(); return; }
-    hxFromRows(rows);
     dzGrid.querySelectorAll('.product-card').forEach(c => c.remove());
     dzProducts.length = 0; productsDB.length = 0;
     rows.forEach((r, k) => {
@@ -2499,8 +2528,8 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
       const art = r.image_url ? '<img class="product-img" src="' + esc(r.image_url) + '" alt="' + esc(r.name) + '" loading="lazy">' : dzSv + '<circle cx="80" cy="120" r="50" fill="none" stroke="#c8915a" stroke-opacity=".4"/></svg>';
       const c = document.createElement('div');
       c.className = 'product-card'; c.dataset.cat = r.cat; c.dataset.id = r.id; c.dataset.stock = r.stock;
-      c.innerHTML = '<div class="product-number">' + String(k + 1).padStart(2, '0') + '</div>' + art + '<div class="product-info"><div><span class="product-name">' + esc(r.name) + '</span><span class="product-type">' + esc(r.type_en) + '</span></div><span class="product-price">' + esc(price) + '</span></div><button class="add-btn">Add to Bag</button>';
-      c.addEventListener('click', e => { if (!e.target.closest('.add-btn')) location.hash = '#/product/' + k; });
+      c.innerHTML = '<div class="product-number">' + String(k + 1).padStart(2, '0') + '</div>' + art + '<div class="product-info"><div><span class="product-name">' + esc(r.name) + '</span><span class="product-type">' + esc(r.type_en) + '</span>' + (r.old_price > r.price ? '<span class="dz-off">−' + Math.round((1 - r.price / r.old_price) * 100) + '% <s>$' + dzFmt(r.old_price) + '</s></span>' : '') + '</div><span class="product-price">' + esc(price) + '</span></div><button class="add-btn">Add to Bag</button>';
+      c.addEventListener('click', e => { if (!e.target.closest('.add-btn')) dzNavigate(dzProductPath(c)); });
       c.querySelector('.add-btn').addEventListener('click', function () { dzFxBtn(this); });
       if (r.stock <= 0) { const sb = c.querySelector('.add-btn'); sb.disabled = true; sb.textContent = 'Sold Out'; }
       dzGrid.appendChild(c);
@@ -2509,13 +2538,14 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     if (cats.length) dzChips(cats);
     const all = document.querySelector('.dz-cat');
     if (all) all.click();
+    hxFromRows(rows);
+    dzRemoteDataReady = true;
     dzRoute();
   }
   if (window.DEZEL && DEZEL.url) {
     const api = path => fetch(DEZEL.url + '/rest/v1/' + path, { headers: { apikey: DEZEL.key, Authorization: 'Bearer ' + DEZEL.key } }).then(r => r.json());
     Promise.all([api('categories?published=eq.true&select=*&order=sort.asc'), api('products?published=eq.true&select=*&order=sort.asc,created_at.asc')])
-      .then(([cats, rows]) => { if (Array.isArray(rows)) dzLoad(Array.isArray(cats) ? cats : [], rows); else { dzRemoteDataReady = true; dzRoute(); } })
-      .catch(() => { dzRemoteDataReady = true; dzRoute(); });
+      .then(([cats, rows]) => { if (Array.isArray(rows)) dzLoad(Array.isArray(cats) ? cats : [], rows); bnBuild(); }).catch(() => {});
   }
 
   // ===== Real cart + orders (prices are calculated by the server, never by the browser) =====
@@ -2576,7 +2606,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
       set('invTotal', '$' + dzFmt(j.total)); set('invShip', j.shipping ? '$' + dzFmt(j.shipping) : 'Free');
       const lines = [(ar ? 'طلب جديد #' : 'New order #') + j.number, (ar ? 'الاسم: ' : 'Name: ') + val('custName'), (ar ? 'الموبايل: ' : 'Phone: ') + val('custPhone'), (ar ? 'العنوان: ' : 'Address: ') + val('custGovernorate') + ' - ' + val('custArea')]
         .concat(j.items.map(it => '• ' + it.name + ' × ' + it.qty + ' = $' + dzFmt(it.price * it.qty))).concat([(ar ? 'الشحن: $' : 'Shipping: $') + dzFmt(j.shipping), (ar ? 'الإجمالي: $' : 'Total: $') + dzFmt(j.total)]);
-      document.getElementById('waOrder').href = 'https://wa.me/201202766486?text=' + encodeURIComponent(lines.join('\n'));
+      document.getElementById('waOrder').href = 'https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(lines.join('\n'));
       dzCart = []; dzSaveCart(); dzRenderCart();
       showView(invoiceView);
     } catch (e) {
@@ -2647,6 +2677,142 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
   }, { passive: true });
   hxEl.addEventListener('click', () => { const it = hx.list[hx.i]; if (!hx.drag && it && it.index >= 0) location.hash = '#/product/' + it.index; hx.drag = 0; });
   if ('IntersectionObserver' in window) new IntersectionObserver(en => { hx.seen = en[0].isIntersecting; }).observe(hxEl);
+
+  // ===== Site content from the dashboard (texts, links, contact) =====
+  let DZ_WA = '201202766486';
+  const dzNorm = s => String(s).trim().replace(/\s+/g, ' ');
+  function cmsText(el, en, ar) {
+    const n = [...el.childNodes].find(x => x.nodeType === 3 && x.nodeValue.trim());
+    if (!n) return;
+    dzAR[dzNorm(en)] = ar || en;
+    dzOrig.delete(n);
+    n.nodeValue = en;
+    if (dzLang === 'ar') { const v = dzTr(en); if (v !== en) { dzOrig.set(n, en); n.nodeValue = v; } }
+  }
+  function cmsApply(list) {
+    const rows = {};
+    list.forEach(r => { if (r && r.key && (r.en || '').trim()) rows[r.key] = r; });
+    Object.values(rows).forEach(r => {
+      document.querySelectorAll('[data-cms="' + r.key + '"]').forEach(el => cmsText(el, r.en, r.ar));
+      const m = r.key.match(/^a\.(\d)\.(tag|title|body)$/), a = m && dzArticles[+m[1]];
+      if (a) {
+        if (m[2] === 'body') { a[2] = r.en; a[3] = r.ar || r.en; }
+        else { a[m[2] === 'tag' ? 0 : 1] = r.en; dzAR[dzNorm(r.en)] = r.ar || r.en; }
+      }
+    });
+    if (rows['contact.whatsapp']) {
+      DZ_WA = rows['contact.whatsapp'].en.replace(/\D/g, '');
+      document.querySelectorAll('a[href*="wa.me"]').forEach(a => { a.href = 'https://wa.me/' + DZ_WA; });
+    }
+    ['instagram', 'pinterest', 'facebook'].forEach(s => {
+      const r = rows['url.' + s];
+      if (r) document.querySelectorAll('[data-cms-url="url.' + s + '"]').forEach(a => { a.href = r.en; a.target = '_blank'; a.rel = 'noopener'; });
+    });
+    window.dzCmsLang = () => {
+      const tt = rows['seo.title'], dd = rows['seo.desc'], ar = dzLang === 'ar';
+      if (tt) document.title = (ar && tt.ar) ? tt.ar : tt.en;
+      if (dd) {
+        let m = document.querySelector('meta[name="description"]');
+        if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); }
+        m.content = (ar && dd.ar) ? dd.ar : dd.en;
+      }
+    };
+    window.dzCmsLang(); dzRoute();
+  }
+  if (window.DEZEL && DEZEL.url) {
+    fetch(DEZEL.url + '/rest/v1/site_content?select=*', { headers: { apikey: DEZEL.key, Authorization: 'Bearer ' + DEZEL.key } })
+      .then(r => r.json()).then(list => { if (Array.isArray(list) && list.length) cmsApply(list); }).catch(() => {});
+  }
+
+  // ===== Home banners: dashboard slides + automatic offers and best sellers =====
+  Object.assign(dzAR, { 'Shop Now': 'تسوّق الآن', 'Best Seller': 'الأكثر مبيعًا', 'Offer': 'عرض' });
+  let dzRows = [];
+  const bn = { slides: [], i: 0, timer: null, seen: true, ms: 5000, drag: 0 };
+  const bnHead = () => ({ apikey: DEZEL.key, Authorization: 'Bearer ' + DEZEL.key });
+  const bnGet = p => fetch(DEZEL.url + '/rest/v1/' + p, { headers: bnHead() }).then(r => r.json());
+  function bnGo(i) {
+    const s = bn.slides[i]; if (!s) return;
+    if (s.product != null) location.hash = '#/product/' + s.product;
+    else if (s.type === 'shop') { location.hash = ''; const sh = document.getElementById('shop'); if (sh) sh.scrollIntoView({ behavior: 'smooth' }); }
+    else if (s.type === 'url' && s.value) window.open(s.value, '_blank', 'noopener');
+  }
+  async function bnBuild() {
+    if (!(window.DEZEL && DEZEL.url)) return;
+    let banners = [], conf = [], best = [];
+    try {
+      [banners, conf, best] = await Promise.all([bnGet('banners?published=eq.true&select=*&order=sort.asc,created_at.asc'), bnGet('site_content?key=like.bn.*&select=*'),
+        fetch(DEZEL.url + '/rest/v1/rpc/best_sellers', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, bnHead()), body: JSON.stringify({ p_limit: 8 }) }).then(r => r.json())]);
+    } catch (e) { return; }
+    const c = {}; (Array.isArray(conf) ? conf : []).forEach(r => { c[r.key] = (r.en || '').trim(); });
+    const on = (k, d) => { const v = c[k]; return v === undefined || v === '' ? d : v === '1'; };
+    const max = Math.max(0, Math.min(12, c['bn.max'] === undefined || c['bn.max'] === '' ? 6 : parseInt(c['bn.max']) || 0));
+    bn.ms = Math.max(3, Math.min(15, parseInt(c['bn.interval']) || 5)) * 1000;
+    const slides = [];
+    (Array.isArray(banners) ? banners : []).forEach(b => {
+      if (!b.image_url) return;
+      const s = { img: b.image_url, title: [b.title_en, b.title_ar], sub: [b.sub_en, b.sub_ar], btn: [b.btn_en, b.btn_ar], type: b.link_type, value: b.link_value };
+      if (b.link_type === 'product') { const k = dzRows.findIndex(r => r.id === b.link_value); if (k < 0) s.type = 'none'; else s.product = k; }
+      slides.push(s);
+    });
+    const used = new Set(), auto = [];
+    const addProd = (r, badge) => {
+      const k = dzRows.indexOf(r);
+      if (k < 0 || used.has(r.id) || !r.image_url || r.stock <= 0) return;
+      used.add(r.id);
+      auto.push({ img: r.image_url, prod: true, badge, title: [r.name, r.name], price: r.price, old: r.old_price > r.price ? r.old_price : 0, product: k, btn: ['Shop Now', 'Shop Now'] });
+    };
+    if (on('bn.offers', true)) dzRows.filter(r => r.old_price > r.price).forEach(r => addProd(r, 'Offer'));
+    if (on('bn.best', true)) {
+      (Array.isArray(best) ? best : []).forEach(id => { const r = dzRows.find(x => x.id === id); if (r) addProd(r, 'Best Seller'); });
+      dzRows.filter(r => r.featured).forEach(r => addProd(r, 'Best Seller'));
+    }
+    bn.slides = slides.concat(auto.slice(0, max));
+    bnRender();
+  }
+  function bnRender() {
+    const sec = document.getElementById('bn'), hero = document.querySelector('.hero');
+    if (!bn.slides.length) { sec.hidden = true; if (hero) hero.style.display = ''; return; }
+    sec.hidden = false; if (hero) hero.style.display = 'none';
+    const ar = dzLang === 'ar', pick = a => (a && ar && a[1]) ? a[1] : (a ? a[0] : ''), n = bn.slides.length;
+    const list = n > 1 ? bn.slides.concat([bn.slides[0]]) : bn.slides;
+    document.getElementById('bnTrack').innerHTML = list.map((s, k) => {
+      const badge = s.badge ? '<span class="bn-badge"><span>' + (s.old ? 'Offer' : s.badge) + '</span>' + (s.old ? ' −' + Math.round((1 - s.price / s.old) * 100) + '%' : '') + '</span>' : '';
+      return '<div class="bn-slide' + (s.prod ? ' bn-prod' : '') + '" data-k="' + (k % n) + '"><img src="' + dzEsc(s.img) + '" alt="' + dzEsc(pick(s.title)) + '"' + (k === 0 ? ' fetchpriority="high"' : ' loading="lazy"') + '><div class="bn-ov">' + badge
+        + (pick(s.title) ? '<div class="bn-title">' + dzEsc(pick(s.title)) + '</div>' : '') + (pick(s.sub) ? '<p class="bn-sub">' + dzEsc(pick(s.sub)) + '</p>' : '')
+        + (s.price ? '<div class="bn-price">$' + dzFmt(s.price) + (s.old ? '<s>$' + dzFmt(s.old) + '</s>' : '') + '</div>' : '') + (pick(s.btn) ? '<span class="bn-btn">' + dzEsc(pick(s.btn)) + '</span>' : '') + '</div></div>';
+    }).join('');
+    document.getElementById('bnDots').innerHTML = n > 1 ? bn.slides.map((s, k) => '<button type="button" data-k="' + k + '" aria-label="' + (k + 1) + '"></button>').join('') : '';
+    bnShow(bn.i % n, false); bnStart();
+  }
+  function bnShow(k, animate) {
+    const tr = document.getElementById('bnTrack'), n = bn.slides.length;
+    bn.i = k;
+    tr.style.transition = animate === false ? 'none' : '';
+    tr.style.transform = 'translateX(' + (-100 * k) + '%)';
+    document.querySelectorAll('#bnDots button').forEach((d, j) => d.classList.toggle('on', j === k % n));
+  }
+  function bnNext(step) {
+    const n = bn.slides.length, tr = document.getElementById('bnTrack'); if (n < 2) return;
+    if (step > 0 && bn.i >= n) { bnShow(0, false); void tr.offsetWidth; }
+    if (step < 0 && bn.i <= 0) { bnShow(n, false); void tr.offsetWidth; }
+    bnShow(bn.i + step, true);
+  }
+  function bnStart() {
+    clearInterval(bn.timer);
+    if (bn.slides.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    bn.timer = setInterval(() => { if (!document.hidden && bn.seen) bnNext(1); }, bn.ms);
+  }
+  (function () {
+    const sec = document.getElementById('bn'), tr = document.getElementById('bnTrack');
+    let x0 = 0;
+    tr.addEventListener('transitionend', () => { if (bn.slides.length > 1 && bn.i === bn.slides.length) bnShow(0, false); });
+    document.getElementById('bnDots').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bnShow(+b.dataset.k, true); bnStart(); } });
+    sec.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; bn.drag = 0; }, { passive: true });
+    sec.addEventListener('touchend', e => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) { bn.drag = 1; bnNext(dx < 0 ? 1 : -1); bnStart(); } }, { passive: true });
+    tr.addEventListener('click', e => { const s = e.target.closest('.bn-slide'); if (s && !bn.drag) bnGo(+s.dataset.k); bn.drag = 0; });
+    if ('IntersectionObserver' in window) new IntersectionObserver(en => { bn.seen = en[0].isIntersecting; }).observe(sec);
+    window.bnLang = () => { if (bn.slides.length) bnRender(); };
+  })();
 
   // ========== PRELOADER ==========
   const preloaderEl = document.getElementById('preloader');
