@@ -2734,12 +2734,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     if (!blob) { go(textUrl); return; } // image could not be drawn: send the text version
     const no = document.getElementById('invNo').textContent;
     const file = new File([blob], 'DEZEL-Invoice-' + no.replace('#', '') + '.png', { type: 'image/png' });
-    const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    // phone: the share sheet sends the real image to WhatsApp with the customer's name and details as caption
-    if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: msg }); return; } catch (x) { if (x && x.name === 'AbortError') return; }
-    }
-    // computer / old browsers: save the image and open the store chat with the details; the customer attaches the image
+    // Avoid the Android app chooser: save the invoice first, then open the WhatsApp chat directly.
     const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = file.name;
     document.body.appendChild(l); l.click(); l.remove();
     setTimeout(() => URL.revokeObjectURL(l.href), 5000);
