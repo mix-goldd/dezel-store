@@ -2697,7 +2697,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     }
     btn.disabled = false;
   }
-  // ===== Invoice image on WhatsApp =====
+  // ===== Invoice image on WhatsApp: the real image is sent, with the customer's name and order details as its caption =====
   let dzInvB = null, dzInvP = null;
   function dzInvBlob() {
     const el = document.getElementById('invoiceContent');
@@ -2711,29 +2711,35 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
       })();
     });
   }
+  function dzStartInv() {
+    if (!dzInvP) dzInvP = dzInvBlob().then(b => (dzInvB = b), () => null);
+    return dzInvP;
+  }
   function dzPrepInvoice() {
     dzInvB = null; dzInvP = null;
     const h = document.getElementById('waHint'); if (h) h.style.display = 'none';
-    setTimeout(() => { dzInvP = dzInvBlob().then(b => (dzInvB = b), () => null); }, 500);
+    setTimeout(dzStartInv, 500);
   }
   document.getElementById('waOrder').addEventListener('click', async function (e) {
     e.preventDefault();
     const a = this, ar = dzLang === 'ar', textUrl = a.href;
-    const no = document.getElementById('invNo').textContent;
-    let blob = dzInvB;
-    if (!blob) {
+    const msg = new URL(textUrl).searchParams.get('text') || ''; // name, phone, address, items, total
+    const go = u => { const w = window.open(u, '_blank'); if (!w) location.href = u; };
+    if (!dzInvB) {
       a.style.opacity = '.6'; a.style.pointerEvents = 'none';
-      try { blob = await (dzInvP || (dzInvP = dzInvBlob().then(b => (dzInvB = b)))); } catch (x) {}
+      try { await dzStartInv(); } catch (x) {}
       a.style.opacity = ''; a.style.pointerEvents = '';
     }
-    if (!blob) { window.open(textUrl, '_blank'); return; } // could not draw the image: send the text version
+    const blob = dzInvB;
+    if (!blob) { go(textUrl); return; } // image could not be drawn: send the text version
+    const no = document.getElementById('invNo').textContent;
     const file = new File([blob], 'DEZEL-Invoice-' + no.replace('#', '') + '.png', { type: 'image/png' });
-    const cap = (ar ? 'فاتورة الطلب ' : 'Invoice for order ') + no;
     const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    // phone: the share sheet sends the real image to WhatsApp with the customer's name and details as caption
     if (mobile && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: cap }); return; } catch (x) { if (x && x.name === 'AbortError') return; }
+      try { await navigator.share({ files: [file], text: msg }); return; } catch (x) { if (x && x.name === 'AbortError') return; }
     }
-    // Fallback (computer / old browsers): save the image, open the store chat, customer attaches it
+    // computer / old browsers: save the image and open the store chat with the details; the customer attaches the image
     const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = file.name;
     document.body.appendChild(l); l.click(); l.remove();
     setTimeout(() => URL.revokeObjectURL(l.href), 5000);
@@ -2741,7 +2747,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     if (!h) { h = document.createElement('p'); h.id = 'waHint'; h.style.cssText = 'text-align:center;font-size:12px;line-height:1.8;color:var(--gold-light);margin:10px 0 0'; a.insertAdjacentElement('afterend', h); }
     h.textContent = ar ? 'الفاتورة اتحفظت على جهازك. في واتساب اضغط على علامة المرفقات 📎 وابعتها.' : 'The invoice image was saved to your device. In WhatsApp tap the attach 📎 button and send it.';
     h.style.display = 'block';
-    window.open('https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(cap), '_blank');
+    go('https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(msg));
   });
   dzRenderCart();
 
