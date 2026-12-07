@@ -1488,6 +1488,21 @@
   .dz-off { display: block; margin-top: 4px; font-size: 12px; color: #e8935a; }
   .dz-off s, .dp-off s { color: var(--muted); margin-inline-start: 8px; }
   .dp-off { font-size: 15px; color: #e8935a; margin: -14px 0 18px; }
+  /* ========== SIZES ========== */
+  .product-price.has-var::before { content: 'From '; font-family: 'Montserrat', sans-serif; font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+  html[lang="ar"] .product-price.has-var::before { content: 'ابتداءً من '; font-size: 13px; }
+  .dp-sl { font-size: 12px; letter-spacing: .14em; color: var(--muted); margin-bottom: 10px; }
+  .dp-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+  .dp-chip { min-height: 44px; padding: 0 22px; background: none; border: 1px solid rgba(200,145,90,.35); border-radius: 30px; color: rgba(240,236,230,.85); font-family: 'Montserrat', sans-serif; font-size: 13px; letter-spacing: .08em; cursor: pointer; transition: border-color .25s, background .25s, color .25s; }
+  .dp-chip.on { background: var(--gold); border-color: var(--gold); color: #080808; }
+  .dp-chip.out { opacity: .45; text-decoration: line-through; }
+  html[lang="ar"] .dp-chip { font-size: 15px; }
+  html[lang="ar"] .dp-sl { font-size: 14px; }
+  /* ========== MANAGED SECTIONS ========== */
+  .blog-featured .blog-excerpt, .blog-item .blog-excerpt { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
+  .blog-featured .blog-excerpt { -webkit-line-clamp: 4; }
+  .blog-item .blog-excerpt { -webkit-line-clamp: 3; }
+  .dp-art img { display: block; width: 100%; max-height: 260px; object-fit: cover; margin-bottom: 18px; }
 </style>
 </head>
 <body>
@@ -2224,7 +2239,8 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
   ];
   const dzPage = document.getElementById('detailPage'), dzBody = document.getElementById('dzBody');
   let dzCategoryRows = [];
-  let dzRemoteDataReady = !(window.DEZEL && DEZEL.url);
+  let dzRemoteDataReady = false;
+  let dzRouteInitialized = false;
   function dzSuggest(skip, title) {
     const cards = [...document.querySelectorAll('.product-card')];
     const box = document.createElement('section');
@@ -2242,7 +2258,8 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
       if (c.querySelector('.add-btn').disabled) { const ab = el.querySelector('.dp-sug-add'); ab.disabled = true; ab.textContent = 'Sold Out'; }
       el.addEventListener('click', e => {
         const add = e.target.closest('.dp-sug-add');
-        if (!add) { location.hash = '#/product/' + i; return; }
+        if (!add) { if (location.pathname !== '/') dzNavigate(dzProductPath(c)); else location.hash = '#/product/' + i; return; }
+        if (c.dataset.pick) { location.hash = '#/product/' + i; return; }
         c.querySelector('.add-btn').click();
         add.textContent = dzLang === 'ar' ? 'تمت الإضافة ✓' : 'Added ✓';
         setTimeout(() => { add.textContent = 'Add to Bag'; }, 1600);
@@ -2255,66 +2272,92 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     const ar = dzLang === 'ar';
     const closePage = () => { dzPage.classList.remove('open'); document.body.style.overflow = ''; };
     const openPage = () => { dzPage.classList.add('open'); dzPage.scrollTop = 0; document.body.style.overflow = 'hidden'; };
-    const safe = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const path = location.pathname.split('/').filter(Boolean).map(s => { try { return decodeURIComponent(s); } catch (_) { return s; } });
-    if (!path.length) {
-      const old = location.hash.match(/^#\/(product|journal)\/(\d+)$/);
-      if (!old) { closePage(); return; }
-      if (old[1] === 'product') { dzRenderProduct(document.querySelectorAll('.product-card')[+old[2]], +old[2]); return; }
-      const article = dzArticles[+old[2]], el = document.querySelectorAll('.blog-featured, .blog-item')[+old[2]];
-      if (!article) { dzNotFound('journal', old[2]); return; }
-      dzBody.innerHTML = '<article class="dp-article"><div class="dp-art" id="dzArt"></div><div class="dp-tag">' + article[0] + '</div><h1 class="dp-title">' + article[1] + '</h1><p>' + (ar ? article[3] : article[2]) + '</p></article>';
-      const svg = el && el.querySelector('svg'); if (svg) document.getElementById('dzArt').appendChild(svg.cloneNode(true));
-      openPage(); return;
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const path = location.pathname.split('/').filter(Boolean).map(v => { try { return decodeURIComponent(v); } catch (_) { return v; } });
+    let m = null;
+    if (path.length) {
+      if (path.length !== 2 || !['product', 'category', 'order', 'user'].includes(path[0])) { closePage(); return; }
+      const kind = path[0], id = path[1];
+      if (!id) { dzBody.innerHTML = '<section class="dp-article"><h1 class="dp-title">Not Found</h1></section>'; openPage(); return; }
+      if (!dzRouteInitialized) { dzLoading(); return; }
+      if (kind === 'product') {
+        const cards = [...document.querySelectorAll('.product-card')];
+        const i = cards.findIndex(c => String(c.dataset.id || '').toLowerCase() === id.toLowerCase());
+        if (i < 0) {
+          if (!dzRemoteDataReady) { dzLoading(); return; }
+          dzBody.innerHTML = '<section class="dp-article"><div class="dp-tag">404 · product</div><h1 class="dp-title">' + (ar ? 'العنصر غير موجود' : 'Not Found') + '</h1><p class="dp-desc">' + (ar ? 'لم نعثر على منتج يطابق المعرّف ' : 'No product was found for ID ') + '<bdi>' + esc(id) + '</bdi></p></section>';
+          openPage(); return;
+        }
+        m = [null, 'product', String(i)];
+      } else if (kind === 'category') {
+        const category = dzCategoryRows.find(c => String(c.slug).toLowerCase() === id.toLowerCase()) ||
+          [...document.querySelectorAll('.product-card')].some(c => String(c.dataset.cat || '').toLowerCase() === id.toLowerCase()) && { slug: id, name_en: id, name_ar: id };
+        if (!category) {
+          if (!dzRemoteDataReady) { dzLoading(); return; }
+          dzBody.innerHTML = '<section class="dp-article"><div class="dp-tag">404 · category</div><h1 class="dp-title">' + (ar ? 'العنصر غير موجود' : 'Not Found') + '</h1><p class="dp-desc"><bdi>' + esc(id) + '</bdi></p></section>';
+          openPage(); return;
+        }
+        const matches = [...document.querySelectorAll('.product-card')].filter(c => c.dataset.cat === category.slug);
+        dzBody.innerHTML = '<section class="dp-article"><div class="dp-tag">' + (ar ? 'التصنيف' : 'CATEGORY') + '</div><h1 class="dp-title">' + esc(ar ? (category.name_ar || category.name_en) : category.name_en) + '</h1>' +
+          (matches.length ? '<div class="dp-sug-grid">' + matches.map(c => '<a class="dp-sug" href="/product/' + encodeURIComponent(c.dataset.id || '') + '"><div class="dp-sug-art">' + (c.querySelector('svg, img') ? c.querySelector('svg, img').outerHTML : '') + '</div><div class="dp-sug-info"><div class="dp-sug-name">' + esc(c.querySelector('.product-name').textContent) + '</div><div class="dp-type">' + esc(c.querySelector('.product-type').textContent) + '</div><div class="dp-sug-price">' + esc(c.querySelector('.product-price').textContent) + '</div></div></a>').join('') + '</div>' : '<p class="dp-desc">' + (ar ? 'لا توجد منتجات منشورة في هذا التصنيف.' : 'No published products in this category.') + '</p>') + '</section>';
+        openPage(); return;
+      } else {
+        dzBody.innerHTML = '<section class="dp-article"><div class="dp-tag">' + (ar ? 'بيانات خاصة' : 'PRIVATE INFORMATION') + '</div><h1 class="dp-title">' + (ar ? (kind === 'order' ? 'تفاصيل الطلب' : 'الملف الشخصي') : (kind === 'order' ? 'Order details' : 'User profile')) + '</h1><p class="dp-desc">' + (ar ? 'لا تُعرض بيانات الطلبات أو المستخدمين عبر روابط عامة. سجّل الدخول من القناة الآمنة المناسبة للوصول إليها.' : 'Order and user data are not exposed through public links. Use the appropriate secure sign-in flow to access them.') + '</p></section>';
+        openPage(); return;
+      }
+    } else {
+      m = location.hash.match(/^#\/(product|journal)\/(\d+)$/);
+      if (!m) { closePage(); return; }
+      if (!dzRouteInitialized) { dzLoading(); return; }
     }
-    if (path.length !== 2 || !['product', 'category', 'order', 'user'].includes(path[0])) { closePage(); return; }
-    const [, kind, id] = [null, path[0], path[1]];
-    if (!id) { dzNotFound(kind, ''); return; }
-    if (kind === 'product') {
-      const cards = [...document.querySelectorAll('.product-card')];
-      const index = cards.findIndex(c => String(c.dataset.id || '').toLowerCase() === id.toLowerCase());
-      if (index < 0) { if (!dzRemoteDataReady) dzLoading(); else dzNotFound(kind, id); return; }
-      dzRenderProduct(cards[index], index); return;
+    const i = +m[2];
+    if (m[1] === 'product') {
+      const card = document.querySelectorAll('.product-card')[i], d = dzProducts[i];
+      if (!card || !d) {
+        if (!dzRemoteDataReady) { dzLoading(); return; }
+        dzBody.innerHTML = '<section class="dp-article"><div class="dp-tag">404 · product</div><h1 class="dp-title">' + (ar ? 'العنصر غير موجود' : 'Not Found') + '</h1></section>';
+        openPage(); return;
+      }
+      const q = c => card.querySelector(c).textContent;
+      const rows = (d.labels || ['Top notes', 'Heart notes', 'Base notes']).map((l, k) => '<div class="dp-note"><b>' + l + '</b><span>' + (ar ? d.na[k] : d.n[k]).join(' · ') + '</span></div>').join('');
+      dzBody.innerHTML = '<div class="dp-product"><div class="dp-bottle" id="dzArt"></div><div><h1 class="dp-name">' + q('.product-name') + '</h1><div class="dp-type">' + q('.product-type') + '</div><div class="dp-price">' + q('.product-price') + '</div>' + (card.querySelector('.dz-off') ? '<div class="dp-off">' + card.querySelector('.dz-off').innerHTML + '</div>' : '') + '<div id="dzSizes"></div><p class="dp-desc">' + (ar ? d.ar : d.en) + '</p><div class="dp-notes">' + rows + '</div><button class="add-btn" id="dzAdd">Add to Bag</button></div></div>';
+      const art = card.querySelector('svg, img'); if (art) document.getElementById('dzArt').appendChild(art.cloneNode(true));
+      const btn = document.getElementById('dzAdd');
+      if (card.querySelector('.add-btn').disabled) { btn.disabled = true; btn.textContent = ar ? 'نفد المخزون' : 'Sold Out'; }
+      btn.addEventListener('click', () => {
+        if ((dzVars[card.dataset.id] || []).length) return;
+        card.querySelector('.add-btn').click();
+        btn.textContent = ar ? 'تمت الإضافة ✓' : 'Added ✓';
+        setTimeout(() => { btn.textContent = ar ? 'أضف إلى الحقيبة' : 'Add to Bag'; }, 1600);
+      });
+      const vs = dzVars[card.dataset.id] || [];
+      if (vs.length) {
+        let sel = vs.find(v => v.stock > 0) || vs[0];
+        const box = document.getElementById('dzSizes');
+        const draw = () => {
+          box.innerHTML = '<div class="dp-sl">Select size</div><div class="dp-chips">' + vs.map(v => '<button type="button" class="dp-chip' + (v.id === sel.id ? ' on' : '') + (v.stock <= 0 ? ' out' : '') + '" data-v="' + esc(v.id) + '">' + esc(ar && v.label_ar ? v.label_ar : v.label_en) + '</button>').join('') + '</div>';
+          const pr = document.querySelector('#dzBody .dp-price'), off = document.querySelector('#dzBody .dp-off');
+          pr.textContent = '$' + dzFmt(sel.price);
+          if (off) off.remove();
+          if (sel.old_price > sel.price) pr.insertAdjacentHTML('afterend', '<div class="dp-off">−' + Math.round((1 - sel.price / sel.old_price) * 100) + '% <s>$' + dzFmt(sel.old_price) + '</s></div>');
+          btn.disabled = sel.stock <= 0; btn.textContent = sel.stock <= 0 ? (ar ? 'نفد المخزون' : 'Sold Out') : (ar ? 'أضف إلى الحقيبة' : 'Add to Bag');
+        };
+        box.addEventListener('click', e => { const c = e.target.closest('.dp-chip'); if (c) { sel = vs.find(v => v.id === c.dataset.v); draw(); } });
+        btn.onclick = () => { if (sel.stock <= 0) return; dzAddVariant(card, sel); btn.textContent = ar ? 'تمت الإضافة ✓' : 'Added ✓'; setTimeout(() => { btn.textContent = ar ? 'أضف إلى الحقيبة' : 'Add to Bag'; }, 1600); };
+        draw();
+      }
+    } else {
+      const a = dzArticles[i], el = document.querySelectorAll('.blog-featured, .blog-item')[i];
+      if (!a) { dzBody.innerHTML = '<section class="dp-article"><h1 class="dp-title">Not Found</h1></section>'; openPage(); return; }
+      dzBody.innerHTML = '<article class="dp-article"><div class="dp-art" id="dzArt"></div><div class="dp-tag">' + a[0] + '</div><h1 class="dp-title">' + a[1] + '</h1><p>' + (ar ? a[3] : a[2]) + '</p></article>';
+      const art = el && el.querySelector('svg, img'); if (art) document.getElementById('dzArt').appendChild(art.cloneNode(true));
     }
-    if (kind === 'category') {
-      const category = dzCategoryRows.find(c => String(c.slug).toLowerCase() === id.toLowerCase()) ||
-        [...document.querySelectorAll('.product-card')].some(c => c.dataset.cat === id) && { slug: id, name_en: id, name_ar: id };
-      if (!category) { if (!dzRemoteDataReady) dzLoading(); else dzNotFound(kind, id); return; }
-      const matches = [...document.querySelectorAll('.product-card')].filter(c => c.dataset.cat === category.slug);
-      dzBody.innerHTML = '<section class="dp-category"><div class="dp-tag">' + (ar ? 'التصنيف' : 'CATEGORY') + '</div><h1 class="dp-title">' + safe(ar ? (category.name_ar || category.name_en) : category.name_en) + '</h1>' +
-        (matches.length ? '<div class="dp-sug-grid">' + matches.map(c => '<a class="dp-sug" href="/product/' + encodeURIComponent(c.dataset.id) + '"><div class="dp-sug-art">' + (c.querySelector('svg, img') ? c.querySelector('svg, img').outerHTML : '') + '</div><div class="dp-sug-info"><div class="dp-sug-name">' + safe(c.querySelector('.product-name').textContent) + '</div><div class="dp-type">' + safe(c.querySelector('.product-type').textContent) + '</div><div class="dp-sug-price">' + safe(c.querySelector('.product-price').textContent) + '</div></div></a>').join('') + '</div>' : '<p class="dp-desc">' + (ar ? 'لا توجد منتجات منشورة في هذا التصنيف.' : 'No published products in this category.') + '</p>') + '</section>';
-      openPage(); return;
-    }
-    if (kind === 'order' || kind === 'user') {
-      dzBody.innerHTML = '<section class="dp-article"><div class="dp-tag">' + (ar ? 'بيانات خاصة' : 'PRIVATE INFORMATION') + '</div><h1 class="dp-title">' + (ar ? (kind === 'order' ? 'تفاصيل الطلب' : 'الملف الشخصي') : (kind === 'order' ? 'Order details' : 'User profile')) + '</h1><p class="dp-desc">' + (ar ? 'لا تُعرض بيانات الطلبات أو المستخدمين عبر روابط عامة. سجّل الدخول من القناة الآمنة المناسبة للوصول إليها.' : 'Order and user data are not exposed through public links. Use the appropriate secure sign-in flow to access them.') + '</p></section>';
-      openPage(); return;
-    }
-    closePage();
+    dzBody.appendChild(dzSuggest(m[1] === 'product' ? i : -1, m[1] === 'product' ? 'You may also like' : 'Shop our scents'));
+    openPage();
   }
   function dzLoading() {
     dzBody.innerHTML = '<p class="dp-desc" role="status">' + (dzLang === 'ar' ? 'جارٍ تحميل البيانات…' : 'Loading…') + '</p>';
     dzPage.classList.add('open'); document.body.style.overflow = 'hidden';
-  }
-  function dzNotFound(kind, id) {
-    const ar = dzLang === 'ar';
-    dzBody.innerHTML = '<section class="dp-article"><div class="dp-tag">404 · ' + safeRouteText(kind) + '</div><h1 class="dp-title">' + (ar ? 'العنصر غير موجود' : 'Not Found') + '</h1><p class="dp-desc">' + (ar ? 'لم نعثر على عنصر يطابق المعرّف ' : 'No item was found for ID ') + '<bdi>' + safeRouteText(id) + '</bdi></p></section>';
-    dzPage.classList.add('open'); dzPage.scrollTop = 0; document.body.style.overflow = 'hidden';
-  }
-  function safeRouteText(value) {
-    return String(value == null ? '' : value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  }
-  function dzRenderProduct(card, i) {
-    const ar = dzLang === 'ar';
-    if (!card || !dzProducts[i]) { dzNotFound('product', location.pathname.split('/').pop()); return; }
-    const d = dzProducts[i], q = selector => card.querySelector(selector).textContent;
-    const notes = (d.labels || ['Top notes', 'Heart notes', 'Base notes']).map((label, k) => '<div class="dp-note"><b>' + label + '</b><span>' + ((ar ? d.na : d.n)[k] || []).join(' · ') + '</span></div>').join('');
-    dzBody.innerHTML = '<div class="dp-product"><div class="dp-bottle" id="dzArt"></div><div><h1 class="dp-name">' + safeRouteText(q('.product-name')) + '</h1><div class="dp-type">' + safeRouteText(q('.product-type')) + '</div><div class="dp-price">' + safeRouteText(q('.product-price')) + '</div><p class="dp-desc">' + safeRouteText(ar ? d.ar : d.en) + '</p><div class="dp-notes">' + notes + '</div><button class="add-btn" id="dzAdd">' + (ar ? 'أضف إلى الحقيبة' : 'Add to Bag') + '</button></div></div>';
-    const art = card.querySelector('svg, img'); if (art) document.getElementById('dzArt').appendChild(art.cloneNode(true));
-    const btn = document.getElementById('dzAdd');
-    if (card.querySelector('.add-btn').disabled) { btn.disabled = true; btn.textContent = ar ? 'نفد المخزون' : 'Sold Out'; }
-    btn.addEventListener('click', () => { card.querySelector('.add-btn').click(); btn.textContent = ar ? 'تمت الإضافة ✓' : 'Added ✓'; setTimeout(() => { btn.textContent = ar ? 'أضف إلى الحقيبة' : 'Add to Bag'; }, 1600); });
-    dzBody.appendChild(dzSuggest(i, ar ? 'قد يعجبك أيضًا' : 'You may also like'));
-    dzPage.classList.add('open'); dzPage.scrollTop = 0; document.body.style.overflow = 'hidden';
   }
   function dzSetLang(l) {
     dzLang = l;
@@ -2328,6 +2371,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     if (window.dzSyncSelect) window.dzSyncSelect();
     if (window.dzCmsLang) window.dzCmsLang();
     if (window.bnLang) window.bnLang();
+    if (window.dzCartLang) window.dzCartLang();
   }
   new MutationObserver(ms => { if (dzLang === 'ar') ms.forEach(m => m.addedNodes.forEach(n => dzTrTree(n))); }).observe(document.body, { childList: true, subtree: true });
   const dzVeil = document.createElement('div');
@@ -2400,7 +2444,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
   dzBar.className = 'dz-cats';
   [['all', 'All'], ['fragrance', 'Fragrance'], ['watch', 'Watches'], ['case', 'Phone Cases'], ['acc', 'Accessories']].forEach(([key, label], j) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'dz-cat' + (j ? '' : ' on'); b.textContent = label; b.setAttribute('aria-pressed', !j);
+    b.type = 'button'; b.className = 'dz-cat' + (j ? '' : ' on'); b.textContent = label; b.setAttribute('aria-pressed', !j); b.dataset.key = key;
     b.addEventListener('click', () => {
       dzBar.querySelectorAll('.dz-cat').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
       let k = 0;
@@ -2426,6 +2470,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
   });
   document.querySelectorAll('.blog-featured, .blog-item').forEach((c, i) => c.addEventListener('click', () => { location.hash = '#/journal/' + i; }));
   window.addEventListener('hashchange', dzRoute);
+  window.addEventListener('popstate', dzRoute);
   let dzSaved = null; try { dzSaved = localStorage.getItem('dezelLang'); } catch (e) {}
   const dzStart = dzSaved || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en');
   if (dzStart === 'ar') dzSetLang('ar');
@@ -2484,6 +2529,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
 
   // ===== Products and category buttons from the dashboard (Supabase). If it is not set up, the built-in ones stay =====
   function dzFxBtn(b) {
+    if (b.dataset.pick) return;
     const orig = b.textContent;
     b.textContent = '✦ Added'; b.style.background = 'var(--gold)'; b.style.color = 'var(--black)'; b.style.borderColor = 'var(--gold)';
     setTimeout(() => { b.textContent = orig; b.style.background = ''; b.style.color = ''; b.style.borderColor = ''; }, 1800);
@@ -2494,7 +2540,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     bar.className = 'dz-cats';
     [['all', 'All']].concat(cats.map(c => [c.slug, c.name_en])).forEach(([key, label], j) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.className = 'dz-cat' + (j ? '' : ' on'); b.textContent = label; b.setAttribute('aria-pressed', !j);
+      b.type = 'button'; b.className = 'dz-cat' + (j ? '' : ' on'); b.textContent = label; b.setAttribute('aria-pressed', !j); b.dataset.key = key;
       b.addEventListener('click', () => {
         bar.querySelectorAll('.dz-cat').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
         let k = 0;
@@ -2510,7 +2556,8 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     });
     dzGrid.insertAdjacentElement('beforebegin', bar);
   }
-  function dzLoad(cats, rows) {
+  function dzLoad(cats, rows, vars) {
+    dzVars = {}; (Array.isArray(vars) ? vars : []).forEach(v => { (dzVars[v.product_id] = dzVars[v.product_id] || []).push(v); });
     const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
     const by = {};
     dzCategoryRows = Array.isArray(cats) ? cats : [];
@@ -2527,8 +2574,8 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
       dzAR[r.type_en] = r.type_ar || r.type_en;
       const art = r.image_url ? '<img class="product-img" src="' + esc(r.image_url) + '" alt="' + esc(r.name) + '" loading="lazy">' : dzSv + '<circle cx="80" cy="120" r="50" fill="none" stroke="#c8915a" stroke-opacity=".4"/></svg>';
       const c = document.createElement('div');
-      c.className = 'product-card'; c.dataset.cat = r.cat; c.dataset.id = r.id; c.dataset.stock = r.stock;
-      c.innerHTML = '<div class="product-number">' + String(k + 1).padStart(2, '0') + '</div>' + art + '<div class="product-info"><div><span class="product-name">' + esc(r.name) + '</span><span class="product-type">' + esc(r.type_en) + '</span>' + (r.old_price > r.price ? '<span class="dz-off">−' + Math.round((1 - r.price / r.old_price) * 100) + '% <s>$' + dzFmt(r.old_price) + '</s></span>' : '') + '</div><span class="product-price">' + esc(price) + '</span></div><button class="add-btn">Add to Bag</button>';
+      const vs = dzVars[r.id] || []; c.className = 'product-card'; c.dataset.cat = r.cat; c.dataset.id = r.id; c.dataset.stock = r.stock; c.dataset.vars = vs.length; if (vs.length > 1) c.dataset.pick = '1';
+      c.innerHTML = '<div class="product-number">' + String(k + 1).padStart(2, '0') + '</div>' + art + '<div class="product-info"><div><span class="product-name">' + esc(r.name) + '</span><span class="product-type">' + esc(r.type_en) + '</span>' + (r.old_price > r.price ? '<span class="dz-off">−' + Math.round((1 - r.price / r.old_price) * 100) + '% <s>$' + dzFmt(r.old_price) + '</s></span>' : '') + '</div><span class="product-price' + (vs.length > 1 ? ' has-var' : '') + '">' + esc(price) + '</span></div><button class="add-btn"' + (vs.length > 1 ? ' data-pick="1"' : '') + '>' + (vs.length > 1 ? 'Choose Size' : 'Add to Bag') + '</button>';
       c.addEventListener('click', e => { if (!e.target.closest('.add-btn')) dzNavigate(dzProductPath(c)); });
       c.querySelector('.add-btn').addEventListener('click', function () { dzFxBtn(this); });
       if (r.stock <= 0) { const sb = c.querySelector('.add-btn'); sb.disabled = true; sb.textContent = 'Sold Out'; }
@@ -2544,8 +2591,8 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
   }
   if (window.DEZEL && DEZEL.url) {
     const api = path => fetch(DEZEL.url + '/rest/v1/' + path, { headers: { apikey: DEZEL.key, Authorization: 'Bearer ' + DEZEL.key } }).then(r => r.json());
-    Promise.all([api('categories?published=eq.true&select=*&order=sort.asc'), api('products?published=eq.true&select=*&order=sort.asc,created_at.asc')])
-      .then(([cats, rows]) => { if (Array.isArray(rows)) dzLoad(Array.isArray(cats) ? cats : [], rows); bnBuild(); }).catch(() => {});
+    Promise.all([api('categories?published=eq.true&select=*&order=sort.asc'), api('products?published=eq.true&select=*&order=sort.asc,created_at.asc'), api('product_variants?select=*&order=sort.asc')])
+      .then(([cats, rows, vars]) => { if (Array.isArray(rows)) dzLoad(Array.isArray(cats) ? cats : [], rows, vars); else { dzRemoteDataReady = true; dzRoute(); } bnBuild(); }).catch(() => { dzRemoteDataReady = true; dzRoute(); });
   }
 
   // ===== Real cart + orders (prices are calculated by the server, never by the browser) =====
@@ -2559,7 +2606,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
   function dzSaveCart() { try { localStorage.setItem('dezelCart', JSON.stringify(dzCart)); } catch (e) {} }
   function dzRenderCart() {
     const box = document.querySelector('#cartView .cart-items');
-    box.innerHTML = dzCart.length ? dzCart.map((it, i) => '<div class="cart-item" data-i="' + i + '"><div class="cart-item-img">' + it.img + '</div><div class="cart-item-info"><span class="cart-item-name">' + dzEsc(it.name) + '</span><span class="cart-item-type">' + dzEsc(it.type) + '</span><span class="cart-item-price">$' + dzFmt(it.price) + '</span><div class="dz-qty"><button type="button" data-q="-1" aria-label="-">−</button><span>' + it.qty + '</span><button type="button" data-q="1" aria-label="+">+</button><button type="button" class="dz-rm" data-q="0" aria-label="Remove">✕</button></div></div></div>').join('') : '<p class="dz-empty">Your bag is empty</p>';
+    box.innerHTML = dzCart.length ? dzCart.map((it, i) => '<div class="cart-item" data-i="' + i + '"><div class="cart-item-img">' + it.img + '</div><div class="cart-item-info"><span class="cart-item-name">' + dzEsc(it.name) + '</span><span class="cart-item-type">' + dzEsc(it.vl ? (dzLang === 'ar' && it.vl[1] ? it.vl[1] : it.vl[0]) : it.type) + '</span><span class="cart-item-price">$' + dzFmt(it.price) + '</span><div class="dz-qty"><button type="button" data-q="-1" aria-label="-">−</button><span>' + it.qty + '</span><button type="button" data-q="1" aria-label="+">+</button><button type="button" class="dz-rm" data-q="0" aria-label="Remove">✕</button></div></div></div>').join('') : '<p class="dz-empty">Your bag is empty</p>';
     const total = dzCart.reduce((s, x) => s + x.price * x.qty, 0), count = dzCart.reduce((s, x) => s + x.qty, 0);
     document.querySelector('#cartView .cart-total-price').textContent = '$' + dzFmt(total);
     const badge = document.querySelector('.cart-count');
@@ -2567,6 +2614,9 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     document.getElementById('goToCheckout').disabled = !dzCart.length;
   }
   function dzAddCard(card) {
+    const vs = dzVars[card.dataset.id] || [];
+    if (vs.length > 1) { const i = [...document.querySelectorAll('.product-card')].indexOf(card); if (i > -1) location.hash = '#/product/' + i; return; }
+    if (vs.length === 1) return dzAddVariant(card, vs[0]);
     const name = card.querySelector('.product-name').textContent, type = card.querySelector('.product-type').textContent;
     const price = parseFloat(card.querySelector('.product-price').textContent.replace(/[^0-9.]/g, '')) || 0;
     const id = card.dataset.id || null, key = id || name, im = card.querySelector('img');
@@ -2597,15 +2647,15 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     btn.disabled = true;
     try {
       const r = await fetch(DEZEL.url + '/rest/v1/rpc/place_order', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: DEZEL.key, Authorization: 'Bearer ' + DEZEL.key },
-        body: JSON.stringify({ p_customer: { name: val('custName'), governorate: dzGovKey(), area: val('custArea'), phone: val('custPhone'), phone2: val('custPhone2') }, p_items: dzCart.map(x => ({ id: x.id, qty: x.qty })) }) });
+        body: JSON.stringify({ p_customer: { name: val('custName'), governorate: dzGovKey(), area: val('custArea'), phone: val('custPhone'), phone2: val('custPhone2') }, p_items: dzCart.map(x => ({ id: x.id, qty: x.qty, variant: x.vid || null })) }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j && j.message || 'fail');
       const set = (id, v) => { document.getElementById(id).textContent = v; };
       set('invNo', '#' + j.number); const now = new Date(), loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB'; set('invDate', now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })); set('invName', val('custName')); set('invGov', val('custGovernorate')); set('invArea', val('custArea')); set('invPhone', val('custPhone')); set('invPhone2', val('custPhone2') || '—');
-      document.getElementById('invItems').innerHTML = j.items.map(it => '<div class="invoice-item"><span class="invoice-item-name">' + dzEsc(it.name) + (it.qty > 1 ? ' × ' + it.qty : '') + '</span><span class="invoice-item-price">$' + dzFmt(it.price * it.qty) + '</span></div>').join('');
+      document.getElementById('invItems').innerHTML = j.items.map((it, n) => '<div class="invoice-item"><span class="invoice-item-name">' + dzEsc(it.name) + (it.variant ? ' (' + dzEsc((ar && dzCart[n] && dzCart[n].vl && dzCart[n].vl[1]) || it.variant) + ')' : '') + (it.qty > 1 ? ' × ' + it.qty : '') + '</span><span class="invoice-item-price">$' + dzFmt(it.price * it.qty) + '</span></div>').join('');
       set('invTotal', '$' + dzFmt(j.total)); set('invShip', j.shipping ? '$' + dzFmt(j.shipping) : 'Free');
       const lines = [(ar ? 'طلب جديد #' : 'New order #') + j.number, (ar ? 'الاسم: ' : 'Name: ') + val('custName'), (ar ? 'الموبايل: ' : 'Phone: ') + val('custPhone'), (ar ? 'العنوان: ' : 'Address: ') + val('custGovernorate') + ' - ' + val('custArea')]
-        .concat(j.items.map(it => '• ' + it.name + ' × ' + it.qty + ' = $' + dzFmt(it.price * it.qty))).concat([(ar ? 'الشحن: $' : 'Shipping: $') + dzFmt(j.shipping), (ar ? 'الإجمالي: $' : 'Total: $') + dzFmt(j.total)]);
+        .concat(j.items.map((it, n) => '• ' + it.name + (it.variant ? ' (' + ((ar && dzCart[n] && dzCart[n].vl && dzCart[n].vl[1]) || it.variant) + ')' : '') + ' × ' + it.qty + ' = $' + dzFmt(it.price * it.qty))).concat([(ar ? 'الشحن: $' : 'Shipping: $') + dzFmt(j.shipping), (ar ? 'الإجمالي: $' : 'Total: $') + dzFmt(j.total)]);
       document.getElementById('waOrder').href = 'https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(lines.join('\n'));
       dzCart = []; dzSaveCart(); dzRenderCart();
       showView(invoiceView);
@@ -2691,7 +2741,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
   }
   function cmsApply(list) {
     const rows = {};
-    list.forEach(r => { if (r && r.key && (r.en || '').trim()) rows[r.key] = r; });
+    list.forEach(r => { if (r && r.key && !/^(tk\.|a\.|col\.\d)/.test(r.key) && (r.en || '').trim()) rows[r.key] = r; });
     Object.values(rows).forEach(r => {
       document.querySelectorAll('[data-cms="' + r.key + '"]').forEach(el => cmsText(el, r.en, r.ar));
       const m = r.key.match(/^a\.(\d)\.(tag|title|body)$/), a = m && dzArticles[+m[1]];
@@ -2717,6 +2767,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
         m.content = (ar && dd.ar) ? dd.ar : dd.en;
       }
     };
+    window.dzCmsList = list;
     window.dzCmsLang(); dzRoute();
   }
   if (window.DEZEL && DEZEL.url) {
@@ -2813,6 +2864,71 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     if ('IntersectionObserver' in window) new IntersectionObserver(en => { bn.seen = en[0].isIntersecting; }).observe(sec);
     window.bnLang = () => { if (bn.slides.length) bnRender(); };
   })();
+
+  // ===== Sizes (ml): every size of a product has its own price and stock =====
+  Object.assign(dzAR, { 'Choose Size': 'اختر الحجم', 'Select size': 'اختر الحجم' });
+  let dzVars = {};
+  dzRouteInitialized = true;
+  if (!(window.DEZEL && DEZEL.url)) dzRemoteDataReady = true;
+  dzRoute();
+  function dzAddVariant(card, v) {
+    const name = card.querySelector('.product-name').textContent, id = card.dataset.id, key = id + ':' + v.id, im = card.querySelector('img');
+    const ex = dzCart.find(x => x.key === key), max = Math.min(20, v.stock || 20);
+    if (ex) ex.qty = Math.min(ex.qty + 1, max);
+    else dzCart.push({ key, id, vid: v.id, vl: [v.label_en, v.label_ar || v.label_en], name, type: v.label_en, price: Number(v.price), max, img: im ? '<img src="' + dzEsc(im.getAttribute('src')) + '" alt="">' : dzThumb, qty: 1 });
+    dzSaveCart(); dzRenderCart();
+  }
+  window.dzCartLang = () => dzRenderCart();
+
+  // ===== Journal, collections and ticker messages: managed from the dashboard (add, edit, hide, delete) =====
+  const CI_ART = '<svg viewBox="0 0 120 160" width="90" xmlns="http://www.w3.org/2000/svg" style="opacity:.85"><rect x="34" y="40" width="52" height="96" rx="6" fill="#16120d" stroke="#c8915a" stroke-opacity=".5"/><rect x="48" y="22" width="24" height="20" rx="3" fill="#c8915a"/><rect x="44" y="70" width="32" height="30" fill="none" stroke="#c8915a" stroke-opacity=".5"/></svg>';
+  async function ciBuild() {
+    if (!(window.DEZEL && DEZEL.url)) return;
+    let list;
+    try { list = await fetch(DEZEL.url + '/rest/v1/content_items?select=*&order=sort.asc,created_at.asc', { headers: { apikey: DEZEL.key, Authorization: 'Bearer ' + DEZEL.key } }).then(r => r.json()); } catch (e) { return; }
+    if (!Array.isArray(list)) return;
+    const of = k => list.filter(x => x.kind === k).map(x => x.data || {});
+    const reg = (en, ar) => { if (en) dzAR[dzNorm(en)] = ar || en; };
+    const e = dzEsc;
+    const tk = of('ticker'), wrap = document.querySelector('.ticker-wrap');
+    if (wrap) {
+      wrap.style.display = tk.length ? '' : 'none';
+      tk.forEach(x => reg(x.text_en, x.text_ar));
+      const half = [];
+      for (let n = 0; tk.length && n < Math.ceil(6 / tk.length); n++) tk.forEach(x => half.push('<span>' + e(x.text_en) + '</span>'));
+      wrap.querySelector('.ticker').innerHTML = half.concat(half).join('');
+    }
+    const cols = of('collection'), csec = document.querySelector('.collections'), grid = document.querySelector('.collections-grid');
+    if (csec && grid) {
+      csec.style.display = cols.length ? '' : 'none';
+      const arrow = (document.querySelector('.collection-explore svg') || { outerHTML: '' }).outerHTML, bgs = ['col-women', 'col-men', 'col-unisex'];
+      cols.forEach(c => { reg(c.tag_en, c.tag_ar); reg(c.name_en, c.name_ar); });
+      grid.innerHTML = cols.map((c, i) => '<div class="collection-card" data-i="' + i + '"><div class="col-bg ' + (c.image ? '' : bgs[i % 3]) + '"' + (c.image ? ' style="background:url(\'' + e(c.image) + '\') center/cover no-repeat"' : '') + '></div>'
+        + (c.image ? '<div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(8,8,8,.85),rgba(8,8,8,.05) 60%)"></div>' : '')
+        + '<div class="collection-label" style="z-index:2"><span class="collection-cat">' + e(c.tag_en) + '</span><div class="collection-name">' + e(c.name_en) + '</div><span class="collection-explore" data-cms="col.link">Explore Collection ' + arrow + '</span></div></div>').join('');
+      grid.onclick = ev => {
+        const card = ev.target.closest('.collection-card'); if (!card) return;
+        const c = cols[+card.dataset.i] || {};
+        if (c.link_type === 'url' && c.link_value) { window.open(c.link_value, '_blank', 'noopener'); return; }
+        if (c.link_type === 'category') { const chip = [...document.querySelectorAll('.dz-cat')].find(x => x.dataset.key === c.link_value); if (chip) chip.click(); }
+        const sh = document.getElementById('shop'); if (sh) sh.scrollIntoView({ behavior: 'smooth' });
+      };
+    }
+    const arts = of('article'), bsec = document.querySelector('.blog'), bgrid = document.querySelector('.blog-grid');
+    if (bsec && bgrid) {
+      bsec.style.display = arts.length ? '' : 'none';
+      arts.forEach(a => { reg(a.tag_en, a.tag_ar); reg(a.title_en, a.title_ar); reg(a.excerpt_en, a.excerpt_ar); });
+      dzArticles.length = 0;
+      arts.forEach(a => dzArticles.push([a.tag_en || '', a.title_en || '', a.body_en || a.excerpt_en || '', a.body_ar || a.body_en || a.excerpt_ar || '']));
+      const txt = (a, small) => '<span class="blog-tag">' + e(a.tag_en) + '</span><div class="blog-title">' + e(a.title_en) + '</div><p class="blog-excerpt"' + (small ? ' style="font-size:10px;color:#6a6560;"' : '') + '>' + e(a.excerpt_en) + '</p>';
+      const head = arts[0];
+      bgrid.innerHTML = (head ? '<div class="blog-featured" data-i="0"><div class="bf-img">' + (head.image ? '<img src="' + e(head.image) + '" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">' : CI_ART) + '</div><div class="bf-content">' + txt(head) + '</div></div>' : '')
+        + (arts.length > 1 ? '<div class="blog-list">' + arts.slice(1).map((a, k) => '<div class="blog-item" data-i="' + (k + 1) + '"><div class="blog-item-img" style="background:' + (a.image ? 'url(\'' + e(a.image) + '\') center/cover no-repeat' : 'linear-gradient(135deg,#1a1208,#0e0905)') + ';">' + (a.image ? '' : CI_ART) + '</div><div class="blog-item-text">' + txt(a, true) + '</div></div>').join('') + '</div>' : '');
+      bgrid.onclick = ev => { const c = ev.target.closest('.blog-featured, .blog-item'); if (c) location.hash = '#/journal/' + c.dataset.i; };
+    }
+    if (window.dzCmsList) cmsApply(window.dzCmsList); else dzRoute();
+  }
+  ciBuild();
 
   // ========== PRELOADER ==========
   const preloaderEl = document.getElementById('preloader');
