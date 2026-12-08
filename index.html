@@ -1646,6 +1646,7 @@
     </div>
     <button class="btn-download" id="downloadInvoice">Download Invoice</button>
     <a class="btn-download" id="waOrder" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Send on WhatsApp</a>
+    <p class="wa-share-guide" style="margin:10px 0 14px;text-align:center;color:var(--muted);font-size:12px;line-height:1.8">After tapping this button, choose WhatsApp from the share menu, select a chat, then tap Send. The invoice image is attached automatically with the customer's name only.</p>
     <button class="btn-back-from-invoice" id="backToCartFromInvoice">Back to Cart</button>
   </div>
 </div>
@@ -2214,7 +2215,8 @@ Menu|القائمة
 Search|بحث
 Close search|إغلاق البحث
 Language|اللغة
-Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
+Chat on WhatsApp|تواصل عبر واتساب
+After tapping this button, choose WhatsApp from the share menu, select a chat, then tap Send. The invoice image is attached automatically with the customer's name only.|بعد الضغط على الزر، اختر واتساب من قائمة المشاركة، ثم اختر المحادثة واضغط «إرسال». ستُرفق صورة الفاتورة تلقائيًا، وسيظهر اسم العميل فقط`.split('\n').forEach(l => {
     const [k, v] = l.split('|').map(x => x.trim());
     if (k.endsWith('~')) dzPFX.push([k.slice(0, -1), v]); else dzAR[k] = v;
   });
