@@ -2685,9 +2685,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
       set('invNo', '#' + j.number); const now = new Date(), loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB'; set('invDate', now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })); set('invName', val('custName')); set('invGov', val('custGovernorate')); set('invArea', val('custArea')); set('invPhone', val('custPhone')); set('invPhone2', val('custPhone2') || '—');
       document.getElementById('invItems').innerHTML = j.items.map((it, n) => '<div class="invoice-item"><span class="invoice-item-name">' + dzEsc(it.name) + (it.variant ? ' (' + dzEsc((ar && dzCart[n] && dzCart[n].vl && dzCart[n].vl[1]) || it.variant) + ')' : '') + (it.qty > 1 ? ' × ' + it.qty : '') + '</span><span class="invoice-item-price">$' + dzFmt(it.price * it.qty) + '</span></div>').join('');
       set('invTotal', '$' + dzFmt(j.total)); set('invShip', j.shipping ? '$' + dzFmt(j.shipping) : 'Free');
-      const lines = [(ar ? 'طلب جديد #' : 'New order #') + j.number, (ar ? 'الاسم: ' : 'Name: ') + val('custName'), (ar ? 'الموبايل: ' : 'Phone: ') + val('custPhone'), (ar ? 'العنوان: ' : 'Address: ') + val('custGovernorate') + ' - ' + val('custArea')]
-        .concat(j.items.map((it, n) => '• ' + it.name + (it.variant ? ' (' + ((ar && dzCart[n] && dzCart[n].vl && dzCart[n].vl[1]) || it.variant) + ')' : '') + ' × ' + it.qty + ' = $' + dzFmt(it.price * it.qty))).concat([(ar ? 'الشحن: $' : 'Shipping: $') + dzFmt(j.shipping), (ar ? 'الإجمالي: $' : 'Total: $') + dzFmt(j.total)]);
-      document.getElementById('waOrder').href = 'https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(lines.join('\n'));
+      document.getElementById('waOrder').href = 'https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(val('custName'));
       dzCart = []; dzSaveCart(); dzRenderCart();
       showView(invoiceView);
       dzPrepInvoice();
@@ -2697,7 +2695,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     }
     btn.disabled = false;
   }
-  // ===== Invoice image on WhatsApp: the real image is sent, with the customer's name and order details as its caption =====
+  // ===== Share the actual invoice image; use the customer's name as the only caption =====
   let dzInvB = null, dzInvP = null;
   function dzInvBlob() {
     const el = document.getElementById('invoiceContent');
@@ -2722,8 +2720,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
   }
   document.getElementById('waOrder').addEventListener('click', async function (e) {
     e.preventDefault();
-    const a = this, ar = dzLang === 'ar', textUrl = a.href;
-    const msg = new URL(textUrl).searchParams.get('text') || ''; // name, phone, address, items, total
+    const a = this, ar = dzLang === 'ar', customerName = (document.getElementById('invName').textContent || '').trim();
     const go = u => { const w = window.open(u, '_blank'); if (!w) location.href = u; };
     if (!dzInvB) {
       a.style.opacity = '.6'; a.style.pointerEvents = 'none';
@@ -2731,10 +2728,14 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
       a.style.opacity = ''; a.style.pointerEvents = '';
     }
     const blob = dzInvB;
-    if (!blob) { go(textUrl); return; } // image could not be drawn: send the text version
-    const no = document.getElementById('invNo').textContent;
-    const file = new File([blob], 'DEZEL-Invoice-' + no.replace('#', '') + '.png', { type: 'image/png' });
-    // Avoid the Android app chooser: save the invoice first, then open the WhatsApp chat directly.
+    if (!blob) { alert(ar ? 'تعذّر تجهيز صورة الفاتورة. حاول تنزيلها أولًا.' : 'Could not prepare the invoice image. Please try downloading it first.'); return; }
+    const file = new File([blob], 'DEZEL-Invoice.png', { type: 'image/png' });
+    // Web Share sends the PNG attachment; the user chooses WhatsApp from the Android share sheet.
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: customerName }); return; }
+      catch (x) { if (x && x.name === 'AbortError') return; console.warn('Invoice image share failed:', x); }
+    }
+    // Fallback for browsers that cannot share files: download the PNG and open WhatsApp with the name only.
     const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = file.name;
     document.body.appendChild(l); l.click(); l.remove();
     setTimeout(() => URL.revokeObjectURL(l.href), 5000);
@@ -2742,7 +2743,7 @@ Chat on WhatsApp|تواصل عبر واتساب`.split('\n').forEach(l => {
     if (!h) { h = document.createElement('p'); h.id = 'waHint'; h.style.cssText = 'text-align:center;font-size:12px;line-height:1.8;color:var(--gold-light);margin:10px 0 0'; a.insertAdjacentElement('afterend', h); }
     h.textContent = ar ? 'الفاتورة اتحفظت على جهازك. في واتساب اضغط على علامة المرفقات 📎 وابعتها.' : 'The invoice image was saved to your device. In WhatsApp tap the attach 📎 button and send it.';
     h.style.display = 'block';
-    go('https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(msg));
+    go('https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(customerName));
   });
   dzRenderCart();
 
