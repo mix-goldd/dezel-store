@@ -2890,6 +2890,8 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     } catch (e) { return; }
     const c = {}; (Array.isArray(conf) ? conf : []).forEach(r => { c[r.key] = (r.en || '').trim(); });
     const on = (k, d) => { const v = c[k]; return v === undefined || v === '' ? d : v === '1'; };
+    const shopSection = document.getElementById('shop');
+    if (shopSection) shopSection.hidden = !on('bn.shop', true);
     const max = Math.max(0, Math.min(12, c['bn.max'] === undefined || c['bn.max'] === '' ? 6 : parseInt(c['bn.max']) || 0));
     bn.ms = Math.max(3, Math.min(15, parseInt(c['bn.interval']) || 5)) * 1000;
     const slides = [];
