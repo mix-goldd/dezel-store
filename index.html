@@ -2412,6 +2412,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     dzAttrs(ar);
     document.querySelectorAll('.lang-btn').forEach(b => { b.textContent = ar ? 'EN' : 'عربي'; });
     try { localStorage.setItem('dezelLang', l); } catch (e) {}
+    if (dzRemoteDataReady) dzRefreshProductNames();
     dzRoute();
     if (window.dzSyncSelect) window.dzSyncSelect();
     if (window.dzCmsLang) window.dzCmsLang();
@@ -2601,6 +2602,25 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     });
     dzGrid.insertAdjacentElement('beforebegin', bar);
   }
+  function dzProductName(r, lang = dzLang) {
+    const legacy = r.name || '';
+    return lang === 'ar' ? (r.name_ar || r.name_en || legacy) : (r.name_en || legacy || r.name_ar || '');
+  }
+  function dzRefreshProductNames() {
+    const byId = new Map(dzRows.map(r => [String(r.id), r]));
+    document.querySelectorAll('.product-card[data-id]').forEach(card => {
+      const r = byId.get(String(card.dataset.id)); if (!r) return;
+      const name = dzProductName(r), label = card.querySelector('.product-name');
+      if (label) label.textContent = name;
+      const img = card.querySelector('img'); if (img) img.alt = name;
+      const item = productsDB.find(p => String(p.id) === String(r.id)); if (item) item.name = name;
+    });
+    if (Array.isArray(dzCart)) {
+      dzCart.forEach(item => { const r = byId.get(String(item.id)); if (r) item.name = dzProductName(r); });
+      if (dzCart.length) { dzSaveCart(); dzRenderCart(); }
+    }
+    hxFromRows(dzRows);
+  }
   function dzLoad(cats, rows, vars) {
     dzVars = {}; (Array.isArray(vars) ? vars : []).forEach(v => { (dzVars[v.product_id] = dzVars[v.product_id] || []).push(v); });
     const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -2617,21 +2637,22 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
       dzProducts.push({ cat: r.cat, labels: notes ? null : dzLbl, en: r.desc_en || '', ar: r.desc_ar || '',
         n: [0, 1, 2].map(i => [(sp[i] || {}).en || '']), na: [0, 1, 2].map(i => [(sp[i] || {}).ar || '']) });
       dzAR[r.type_en] = r.type_ar || r.type_en;
-      const art = r.image_url ? '<img class="product-img" src="' + esc(r.image_url) + '" alt="' + esc(r.name) + '" loading="lazy">' : dzSv + '<circle cx="80" cy="120" r="50" fill="none" stroke="#c8915a" stroke-opacity=".4"/></svg>';
+      const productName = dzProductName(r);
+      const art = r.image_url ? '<img class="product-img" src="' + esc(r.image_url) + '" alt="' + esc(productName) + '" loading="lazy">' : dzSv + '<circle cx="80" cy="120" r="50" fill="none" stroke="#c8915a" stroke-opacity=".4"/></svg>';
       const c = document.createElement('div');
       const vs = dzVars[r.id] || []; c.className = 'product-card'; c.dataset.cat = r.cat; c.dataset.id = r.id; c.dataset.stock = r.stock; c.dataset.vars = vs.length; if (vs.length > 1) c.dataset.pick = '1';
-      c.innerHTML = '<div class="product-number">' + String(k + 1).padStart(2, '0') + '</div>' + art + '<div class="product-info"><div><span class="product-name">' + esc(r.name) + '</span><span class="product-type">' + esc(r.type_en) + '</span>' + (r.old_price > r.price ? '<span class="dz-off">−' + Math.round((1 - r.price / r.old_price) * 100) + '% <s>$' + dzFmt(r.old_price) + '</s></span>' : '') + '</div><span class="product-price' + (vs.length > 1 ? ' has-var' : '') + '">' + esc(price) + '</span></div><button class="add-btn"' + (vs.length > 1 ? ' data-pick="1"' : '') + '>' + (vs.length > 1 ? 'Choose Size' : 'Add to Bag') + '</button>';
+      c.innerHTML = '<div class="product-number">' + String(k + 1).padStart(2, '0') + '</div>' + art + '<div class="product-info"><div><span class="product-name">' + esc(productName) + '</span><span class="product-type">' + esc(r.type_en) + '</span>' + (r.old_price > r.price ? '<span class="dz-off">−' + Math.round((1 - r.price / r.old_price) * 100) + '% <s>$' + dzFmt(r.old_price) + '</s></span>' : '') + '</div><span class="product-price' + (vs.length > 1 ? ' has-var' : '') + '">' + esc(price) + '</span></div><button class="add-btn"' + (vs.length > 1 ? ' data-pick="1"' : '') + '>' + (vs.length > 1 ? 'Choose Size' : 'Add to Bag') + '</button>';
       c.addEventListener('click', e => { if (!e.target.closest('.add-btn')) dzNavigate(dzProductPath(c)); });
       c.querySelector('.add-btn').addEventListener('click', function () { dzFxBtn(this); });
       if (r.stock <= 0) { const sb = c.querySelector('.add-btn'); sb.disabled = true; sb.textContent = 'Sold Out'; }
       dzGrid.appendChild(c);
-      productsDB.push({ name: r.name, type: r.type_en, price: price, svg: art.replace(' class="product-img bottle-svg"', '').replace(' class="product-img"', '') });
+      productsDB.push({ id: r.id, name: productName, type: r.type_en, price: price, svg: art.replace(' class="product-img bottle-svg"', '').replace(' class="product-img"', '') });
     });
     if (cats.length) dzChips(cats);
     const all = document.querySelector('.dz-cat');
     if (all) all.click();
-    hxFromRows(rows);
     dzRemoteDataReady = true;
+    dzRefreshProductNames();
     dzRoute();
   }
   if (window.DEZEL && DEZEL.url) {
@@ -2807,7 +2828,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
   }
   function hxFromRows(rows) {
     const items = [];
-    rows.forEach((r, k) => { if (r.image_url && r.stock > 0 && items.length < 8) items.push({ name: r.name, img: r.image_url, index: k }); });
+    rows.forEach((r, k) => { if (r.image_url && r.stock > 0 && items.length < 8) items.push({ name: dzProductName(r), img: r.image_url, index: k }); });
     if (items.length) hxBuild(items);
   }
   hxBuild([{ name: '', img: null, index: -1 }]);
@@ -2906,7 +2927,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
       const k = dzRows.indexOf(r);
       if (k < 0 || used.has(r.id) || !r.image_url || r.stock <= 0) return;
       used.add(r.id);
-      auto.push({ img: r.image_url, prod: true, badge, title: [r.name, r.name], price: r.price, old: r.old_price > r.price ? r.old_price : 0, product: k, btn: ['Shop Now', 'Shop Now'] });
+      auto.push({ img: r.image_url, prod: true, badge, title: [dzProductName(r, 'en'), dzProductName(r, 'ar')], price: r.price, old: r.old_price > r.price ? r.old_price : 0, product: k, btn: ['Shop Now', 'Shop Now'] });
     };
     if (on('bn.offers', true)) dzRows.filter(r => r.old_price > r.price).forEach(r => addProd(r, 'Offer'));
     if (on('bn.best', true)) {
