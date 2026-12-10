@@ -1611,6 +1611,9 @@
       <input type="text" id="custArea" placeholder="Enter your area" required>
       <span class="form-error" id="errArea">Required field</span>
 
+      <label>Building Number (optional)</label>
+      <input type="text" id="custBuildingNumber" placeholder="Enter your building number" maxlength="80" autocomplete="address-line2">
+
       <label><span class="required-star">*</span> Primary Phone</label>
       <input type="tel" id="custPhone" placeholder="01XXXXXXXXX" required>
       <span class="form-error" id="errPhone">Required field</span>
@@ -1643,6 +1646,8 @@
       <div class="invoice-value" id="invGov">—</div>
       <div class="invoice-label">Area</div>
       <div class="invoice-value" id="invArea">—</div>
+      <div class="invoice-label">Building Number</div>
+      <div class="invoice-value" id="invBuildingNumber">—</div>
       <div class="invoice-label">Phone</div>
       <div class="invoice-value" id="invPhone">—</div>
       <div class="invoice-label">Secondary Phone</div>
@@ -2221,6 +2226,9 @@ Base notes|نوتات القاعدة
 Find your scent|اكتشف عطرك
 Enter your full name|أدخل اسمك بالكامل
 Enter your area|أدخل منطقتك
+Building Number (optional)|رقم العمارة (اختياري)
+Building Number|رقم العمارة
+Enter your building number|أدخل رقم العمارة
 Your email address|بريدك الإلكتروني
 Cart|سلة الشراء
 Menu|القائمة
@@ -2713,11 +2721,11 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     btn.disabled = true;
     try {
       const r = await fetch(DEZEL.url + '/rest/v1/rpc/place_order', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: DEZEL.key, Authorization: 'Bearer ' + DEZEL.key },
-        body: JSON.stringify({ p_customer: { name: val('custName'), governorate: dzGovKey(), area: val('custArea'), phone: val('custPhone'), phone2: val('custPhone2') }, p_items: dzCart.map(x => ({ id: x.id, qty: x.qty, variant: x.vid || null })) }) });
+        body: JSON.stringify({ p_customer: { name: val('custName'), governorate: dzGovKey(), area: val('custArea'), building_number: val('custBuildingNumber'), phone: val('custPhone'), phone2: val('custPhone2') }, p_items: dzCart.map(x => ({ id: x.id, qty: x.qty, variant: x.vid || null })) }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j && j.message || 'fail');
       const set = (id, v) => { document.getElementById(id).textContent = v; };
-      set('invNo', '#' + (j.code || ('DZ' + String(j.number).padStart(6, '0')))); const now = new Date(), loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB'; set('invDate', now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })); set('invName', val('custName')); set('invGov', val('custGovernorate')); set('invArea', val('custArea')); set('invPhone', val('custPhone')); set('invPhone2', val('custPhone2') || '—');
+      set('invNo', '#' + (j.code || ('DZ' + String(j.number).padStart(6, '0')))); const now = new Date(), loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB'; set('invDate', now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })); set('invName', val('custName')); set('invGov', val('custGovernorate')); set('invArea', val('custArea')); set('invBuildingNumber', val('custBuildingNumber') || '—'); set('invPhone', val('custPhone')); set('invPhone2', val('custPhone2') || '—');
       document.getElementById('invItems').innerHTML = j.items.map((it, n) => '<div class="invoice-item"><span class="invoice-item-name">' + dzEsc(it.name) + (it.variant ? ' (' + dzEsc((ar && dzCart[n] && dzCart[n].vl && dzCart[n].vl[1]) || it.variant) + ')' : '') + (it.qty > 1 ? ' × ' + it.qty : '') + '</span><span class="invoice-item-price">$' + dzFmt(it.price * it.qty) + '</span></div>').join('');
       set('invTotal', '$' + dzFmt(j.total)); set('invShip', j.shipping ? '$' + dzFmt(j.shipping) : 'Free');
       document.getElementById('waOrder').href = 'https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(val('custName'));
