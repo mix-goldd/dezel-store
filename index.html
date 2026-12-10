@@ -24,6 +24,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&family=Cairo:wght@300;400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&family=Cairo:wght@300;400;600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <style>
   :root {
     --black: #080808;
@@ -588,6 +590,13 @@
   .checkout-form .required-star {
     color: var(--gold);
   }
+  .checkout-map-hint { color: var(--muted); font-size: 10px; line-height: 1.7; margin-top: -8px; }
+  .checkout-map-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .checkout-map-button { border: 1px solid var(--border); background: transparent; color: var(--gold-light); padding: 9px 12px; font-family: 'Cairo', sans-serif; font-size: 12px; cursor: pointer; }
+  .checkout-map-button:disabled { opacity: .6; }
+  .checkout-map-status { color: var(--muted); font-size: 10px; line-height: 1.6; }
+  #custLocationMap { width: 100%; height: 250px; border: 1px solid var(--border); border-radius: 4px; background: #181818; z-index: 1; }
+  #custLocationMap .leaflet-control-attribution { font-size: 9px; }
   .checkout-buttons {
     display: flex;
     gap: 10px;
@@ -1611,8 +1620,20 @@
       <input type="text" id="custArea" placeholder="Enter your area" required>
       <span class="form-error" id="errArea">Required field</span>
 
-      <label>Building Number (optional)</label>
-      <input type="text" id="custBuildingNumber" placeholder="Enter your building number" maxlength="80" autocomplete="address-line2">
+      <label><span class="required-star">*</span> Delivery location on map</label>
+      <p class="checkout-map-hint">Enter your area above, then zoom in and pin the exact delivery point. You can also use your current location.</p>
+      <div class="checkout-map-actions">
+        <button type="button" class="checkout-map-button" id="locateCustomer">Use My Location</button>
+        <span class="checkout-map-status" id="custLocationStatus" aria-live="polite">No location selected yet</span>
+      </div>
+      <div id="custLocationMap" role="region" aria-label="Delivery location map"></div>
+      <input type="hidden" id="custLatitude">
+      <input type="hidden" id="custLongitude">
+      <span class="form-error" id="errMap">Location is required</span>
+
+      <label><span class="required-star">*</span> Building Number</label>
+      <input type="text" id="custBuildingNumber" placeholder="Enter your building number" maxlength="80" autocomplete="address-line2" required>
+      <span class="form-error" id="errBuildingNumber">Required field</span>
 
       <label><span class="required-star">*</span> Primary Phone</label>
       <input type="tel" id="custPhone" placeholder="01XXXXXXXXX" required>
@@ -1989,7 +2010,68 @@
     view.classList.add('active');
   }
 
-  document.getElementById('goToCheckout').addEventListener('click', () => showView(checkoutView));
+  let dzDeliveryMap = null, dzDeliveryMarker = null;
+  function dzSetDeliveryPoint(latlng) {
+    if (!dzDeliveryMap || !window.L || !latlng) return;
+    const lat = Number(latlng.lat), lng = Number(latlng.lng);
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return;
+    if (!dzDeliveryMarker) {
+      dzDeliveryMarker = L.marker([lat, lng], { draggable: true }).addTo(dzDeliveryMap);
+      dzDeliveryMarker.on('dragend', () => dzSetDeliveryPoint(dzDeliveryMarker.getLatLng()));
+    } else dzDeliveryMarker.setLatLng([lat, lng]);
+    document.getElementById('custLatitude').value = lat.toFixed(7);
+    document.getElementById('custLongitude').value = lng.toFixed(7);
+    document.getElementById('custLocationStatus').textContent = (dzLang === 'ar' ? 'تم تحديد الموقع: ' : 'Location selected: ') + lat.toFixed(5) + ', ' + lng.toFixed(5);
+    document.getElementById('errMap').style.display = 'none';
+  }
+  function dzClearDeliveryPoint() {
+    document.getElementById('custLatitude').value = '';
+    document.getElementById('custLongitude').value = '';
+    if (dzDeliveryMarker && dzDeliveryMap) dzDeliveryMap.removeLayer(dzDeliveryMarker);
+    dzDeliveryMarker = null;
+    document.getElementById('custLocationStatus').textContent = dzLang === 'ar' ? 'تغيّرت المنطقة؛ حدّد الموقع مرة أخرى' : 'Address changed; select the location again';
+  }
+  function dzInitDeliveryMap() {
+    const mapEl = document.getElementById('custLocationMap');
+    if (dzDeliveryMap) { setTimeout(() => dzDeliveryMap.invalidateSize(), 200); return; }
+    if (!window.L) {
+      document.getElementById('custLocationStatus').textContent = dzLang === 'ar' ? 'تعذّر تحميل الخريطة. تحقق من الاتصال ثم أعد المحاولة.' : 'Map failed to load. Check your connection and try again.';
+      return;
+    }
+    dzDeliveryMap = L.map(mapEl, { scrollWheelZoom: true }).setView([30.0444, 31.2357], 6);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+    }).addTo(dzDeliveryMap);
+    dzDeliveryMap.on('click', e => {
+      if (dzDeliveryMap.getZoom() < 15) {
+        dzDeliveryMap.setView(e.latlng, 16);
+        document.getElementById('custLocationStatus').textContent = dzLang === 'ar' ? 'تم تقريب الخريطة؛ اضغط مرة أخرى على موقع العمارة بدقة.' : 'Zoomed in; tap the exact building location again.';
+        return;
+      }
+      dzSetDeliveryPoint(e.latlng);
+    });
+    document.getElementById('custArea').addEventListener('input', () => { if (document.getElementById('custLatitude').value) dzClearDeliveryPoint(); });
+    document.getElementById('custGovernorate').addEventListener('change', () => { if (document.getElementById('custLatitude').value) dzClearDeliveryPoint(); });
+    document.getElementById('locateCustomer').addEventListener('click', () => {
+      const status = document.getElementById('custLocationStatus'), button = document.getElementById('locateCustomer');
+      if (!navigator.geolocation) { status.textContent = dzLang === 'ar' ? 'المتصفح لا يدعم تحديد الموقع؛ اختره من الخريطة.' : 'Location is unavailable in this browser; select it on the map.'; return; }
+      status.textContent = dzLang === 'ar' ? 'جارٍ تحديد موقعك بعد إذنك...' : 'Finding your location with your permission…';
+      button.disabled = true;
+      navigator.geolocation.getCurrentPosition(pos => {
+        const point = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        dzDeliveryMap.setView([point.lat, point.lng], 17);
+        dzSetDeliveryPoint(point);
+        button.disabled = false;
+      }, () => {
+        status.textContent = dzLang === 'ar' ? 'تعذّر الوصول إلى موقعك. اسمح بالإذن أو اختره من الخريطة.' : 'Could not get your location. Allow access or select it on the map.';
+        button.disabled = false;
+      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+    });
+    setTimeout(() => dzDeliveryMap.invalidateSize(), 200);
+  }
+
+  document.getElementById('goToCheckout').addEventListener('click', () => { showView(checkoutView); dzInitDeliveryMap(); });
   document.getElementById('backToCart').addEventListener('click', () => showView(cartView));
   document.getElementById('backToCartFromInvoice').addEventListener('click', () => showView(cartView));
 
@@ -2017,6 +2099,7 @@
       { id: 'custName', err: 'errName' },
       { id: 'custGovernorate', err: 'errGovernorate' },
       { id: 'custArea', err: 'errArea' },
+      { id: 'custBuildingNumber', err: 'errBuildingNumber' },
       { id: 'custPhone', err: 'errPhone' }
     ];
     fields.forEach(f => {
@@ -2025,6 +2108,11 @@
       if (!el.value.trim()) { errEl.style.display = 'block'; valid = false; }
       else { errEl.style.display = 'none'; }
     });
+    const latRaw = document.getElementById('custLatitude').value, lngRaw = document.getElementById('custLongitude').value;
+    const lat = Number(latRaw), lng = Number(lngRaw), locationOk = !!latRaw && !!lngRaw && Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+    const errMap = document.getElementById('errMap');
+    if (!locationOk) { errMap.style.display = 'block'; valid = false; dzInitDeliveryMap(); document.getElementById('custLocationMap').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    else errMap.style.display = 'none';
     // the name must be real letters only: no digits or symbols
     const eN = document.getElementById('errNameFmt'), nv = document.getElementById('custName').value.trim();
     if (nv && !dzNameOk(nv)) {
@@ -2226,7 +2314,11 @@ Base notes|نوتات القاعدة
 Find your scent|اكتشف عطرك
 Enter your full name|أدخل اسمك بالكامل
 Enter your area|أدخل منطقتك
-Building Number (optional)|رقم العمارة (اختياري)
+Delivery location on map|موقع التوصيل على الخريطة
+Enter your area above, then zoom in and pin the exact delivery point. You can also use your current location.|اكتب المنطقة أو الحي أعلاه، ثم قرّب الخريطة وثبّت دبوسًا على مكان التوصيل بدقة. ويمكنك استخدام موقعك الحالي.
+Use My Location|استخدم موقعي الحالي
+No location selected yet|لم يتم تحديد الموقع بعد
+Location is required|يجب تحديد موقع التوصيل على الخريطة
 Building Number|رقم العمارة
 Enter your building number|أدخل رقم العمارة
 Your email address|بريدك الإلكتروني
@@ -2721,7 +2813,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     btn.disabled = true;
     try {
       const r = await fetch(DEZEL.url + '/rest/v1/rpc/place_order', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: DEZEL.key, Authorization: 'Bearer ' + DEZEL.key },
-        body: JSON.stringify({ p_customer: { name: val('custName'), governorate: dzGovKey(), area: val('custArea'), building_number: val('custBuildingNumber'), phone: val('custPhone'), phone2: val('custPhone2') }, p_items: dzCart.map(x => ({ id: x.id, qty: x.qty, variant: x.vid || null })) }) });
+        body: JSON.stringify({ p_customer: { name: val('custName'), governorate: dzGovKey(), area: val('custArea'), building_number: val('custBuildingNumber'), delivery_latitude: val('custLatitude'), delivery_longitude: val('custLongitude'), phone: val('custPhone'), phone2: val('custPhone2') }, p_items: dzCart.map(x => ({ id: x.id, qty: x.qty, variant: x.vid || null })) }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j && j.message || 'fail');
       const set = (id, v) => { document.getElementById(id).textContent = v; };
@@ -2733,8 +2825,8 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
       showView(invoiceView);
       dzPrepInvoice();
     } catch (e) {
-      const badName = /invalid name/i.test(e.message), dup = /duplicate number/i.test(e.message), bad = !dup && /phone/i.test(e.message), oos = /stock|unavailable/i.test(e.message);
-      if (badName) say('Please enter your name using letters only, with no numbers or symbols', 'اكتب اسمك بالحروف فقط، من غير أرقام أو رموز'); else if (dup) say('The secondary phone must be different from the primary phone', 'الرقم الاحتياطي لازم يكون مختلف عن الرقم الأساسي'); else say(bad ? 'Please enter a valid Egyptian mobile number' : oos ? 'Some items are no longer available. Please review your bag' : 'Could not place the order. Please try again', bad ? 'اكتب رقم موبايل مصري صحيح' : oos ? 'بعض المنتجات خلصت أو مش متاحة. راجع السلة' : 'تعذّر إرسال الطلب. حاول مرة تانية');
+      const badName = /invalid name/i.test(e.message), badBuilding = /invalid building number/i.test(e.message), badLocation = /invalid delivery location/i.test(e.message), dup = /duplicate number/i.test(e.message), bad = !dup && /phone/i.test(e.message), oos = /stock|unavailable/i.test(e.message);
+      if (badName) say('Please enter your name using letters only, with no numbers or symbols', 'اكتب اسمك بالحروف فقط، من غير أرقام أو رموز'); else if (badBuilding) say('Enter your building number', 'اكتب رقم العمارة'); else if (badLocation) say('Select the exact delivery location on the map', 'حدّد موقع التوصيل بدقة على الخريطة'); else if (dup) say('The secondary phone must be different from the primary phone', 'الرقم الاحتياطي لازم يكون مختلف عن الرقم الأساسي'); else say(bad ? 'Please enter a valid Egyptian mobile number' : oos ? 'Some items are no longer available. Please review your bag' : 'Could not place the order. Please try again', bad ? 'اكتب رقم موبايل مصري صحيح' : oos ? 'بعض المنتجات خلصت أو مش متاحة. راجع السلة' : 'تعذّر إرسال الطلب. حاول مرة تانية');
     }
     btn.disabled = false;
   }
