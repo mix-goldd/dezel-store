@@ -34,6 +34,7 @@ create table if not exists public.products (
 
 alter table public.products add column if not exists name_en text not null default '';
 alter table public.products add column if not exists name_ar text not null default '';
+update public.products set name_en = btrim(split_part(name, ' — ', 1)), name_ar = btrim(substring(name from position(' — ' in name) + length(' — '))) where name_ar = '' and position(' — ' in name) > 0 and substring(name from position(' — ' in name) + length(' — ')) ~ '[ء-ي]';
 update public.products set name_en = name where name_en = '' and name is not null;
 
 insert into public.categories (slug, name_en, name_ar, spec_type, sort) values
