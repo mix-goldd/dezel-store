@@ -592,6 +592,7 @@
   }
   .checkout-map-hint { color: var(--muted); font-size: 10px; line-height: 1.7; margin-top: -8px; }
   .checkout-map-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .checkout-map-actions[hidden] { display: none; }
   .checkout-map-button { border: 1px solid var(--border); background: transparent; color: var(--gold-light); padding: 9px 12px; font-family: 'Cairo', sans-serif; font-size: 12px; cursor: pointer; }
   .checkout-map-button:disabled { opacity: .6; }
   .checkout-map-status { color: var(--muted); font-size: 10px; line-height: 1.6; }
@@ -1618,14 +1619,14 @@
 
       <label><span class="required-star">*</span> Area / District</label>
       <input type="text" id="custArea" placeholder="Enter your area" required>
+      <div class="checkout-map-actions" id="areaLocationActions" hidden>
+        <button type="button" class="checkout-map-button" id="locateCustomer">Use My Location</button>
+        <span class="checkout-map-status" id="custLocationStatus" aria-live="polite">No location selected yet</span>
+      </div>
       <span class="form-error" id="errArea">Required field</span>
 
       <label><span class="required-star">*</span> Delivery location on map</label>
       <p class="checkout-map-hint">Enter your area above, then zoom in and pin the exact delivery point. You can also use your current location.</p>
-      <div class="checkout-map-actions">
-        <button type="button" class="checkout-map-button" id="locateCustomer">Use My Location</button>
-        <span class="checkout-map-status" id="custLocationStatus" aria-live="polite">No location selected yet</span>
-      </div>
       <div id="custLocationMap" role="region" aria-label="Delivery location map"></div>
       <input type="hidden" id="custLatitude">
       <input type="hidden" id="custLongitude">
@@ -2052,6 +2053,7 @@
       dzSetDeliveryPoint(e.latlng);
     });
     document.getElementById('custArea').addEventListener('input', () => { if (document.getElementById('custLatitude').value) dzClearDeliveryPoint(); });
+    document.getElementById('custArea').addEventListener('focus', () => { document.getElementById('areaLocationActions').hidden = false; }, { once: true });
     document.getElementById('custGovernorate').addEventListener('change', () => { if (document.getElementById('custLatitude').value) dzClearDeliveryPoint(); });
     document.getElementById('locateCustomer').addEventListener('click', () => {
       const status = document.getElementById('custLocationStatus'), button = document.getElementById('locateCustomer');
