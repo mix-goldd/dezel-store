@@ -591,10 +591,6 @@
     color: var(--gold);
   }
   .checkout-map-hint { color: var(--muted); font-size: 10px; line-height: 1.7; margin-top: -8px; }
-  .checkout-map-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .checkout-map-actions[hidden] { display: none; }
-  .checkout-map-button { border: 1px solid var(--border); background: transparent; color: var(--gold-light); padding: 9px 12px; font-family: 'Cairo', sans-serif; font-size: 12px; cursor: pointer; }
-  .checkout-map-button:disabled { opacity: .6; }
   .checkout-map-status { color: var(--muted); font-size: 10px; line-height: 1.6; }
   #custLocationMap { width: 100%; height: 250px; border: 1px solid var(--border); border-radius: 4px; background: #181818; z-index: 1; }
   #custLocationMap .leaflet-control-attribution { font-size: 9px; }
@@ -1619,14 +1615,11 @@
 
       <label><span class="required-star">*</span> Area / District</label>
       <input type="text" id="custArea" placeholder="Enter your area" required>
-      <div class="checkout-map-actions" id="areaLocationActions" hidden>
-        <button type="button" class="checkout-map-button" id="locateCustomer">Use My Location</button>
-        <span class="checkout-map-status" id="custLocationStatus" aria-live="polite">No location selected yet</span>
-      </div>
+      <span class="checkout-map-status" id="custLocationStatus" aria-live="polite" hidden>No location selected yet</span>
       <span class="form-error" id="errArea">Required field</span>
 
       <label><span class="required-star">*</span> Delivery location on map</label>
-      <p class="checkout-map-hint">Enter your area above, then zoom in and pin the exact delivery point. You can also use your current location.</p>
+      <p class="checkout-map-hint">Tap the area field to use your current location automatically, or pin the exact delivery point manually on the map.</p>
       <div id="custLocationMap" role="region" aria-label="Delivery location map"></div>
       <input type="hidden" id="custLatitude">
       <input type="hidden" id="custLongitude">
@@ -2023,6 +2016,7 @@
     document.getElementById('custLatitude').value = lat.toFixed(7);
     document.getElementById('custLongitude').value = lng.toFixed(7);
     document.getElementById('custLocationStatus').textContent = (dzLang === 'ar' ? 'تم تحديد الموقع: ' : 'Location selected: ') + lat.toFixed(5) + ', ' + lng.toFixed(5);
+    document.getElementById('custLocationStatus').hidden = false;
     document.getElementById('errMap').style.display = 'none';
   }
   function dzClearDeliveryPoint() {
@@ -2031,12 +2025,14 @@
     if (dzDeliveryMarker && dzDeliveryMap) dzDeliveryMap.removeLayer(dzDeliveryMarker);
     dzDeliveryMarker = null;
     document.getElementById('custLocationStatus').textContent = dzLang === 'ar' ? 'تغيّرت المنطقة؛ حدّد الموقع مرة أخرى' : 'Address changed; select the location again';
+    document.getElementById('custLocationStatus').hidden = false;
   }
   function dzInitDeliveryMap() {
     const mapEl = document.getElementById('custLocationMap');
     if (dzDeliveryMap) { setTimeout(() => dzDeliveryMap.invalidateSize(), 200); return; }
     if (!window.L) {
       document.getElementById('custLocationStatus').textContent = dzLang === 'ar' ? 'تعذّر تحميل الخريطة. تحقق من الاتصال ثم أعد المحاولة.' : 'Map failed to load. Check your connection and try again.';
+      document.getElementById('custLocationStatus').hidden = false;
       return;
     }
     dzDeliveryMap = L.map(mapEl, { scrollWheelZoom: true }).setView([30.0444, 31.2357], 6);
@@ -2047,31 +2043,47 @@
     dzDeliveryMap.on('click', e => {
       if (dzDeliveryMap.getZoom() < 15) {
         dzDeliveryMap.setView(e.latlng, 16);
+        document.getElementById('custLocationStatus').hidden = false;
         document.getElementById('custLocationStatus').textContent = dzLang === 'ar' ? 'تم تقريب الخريطة؛ اضغط مرة أخرى على موقع العمارة بدقة.' : 'Zoomed in; tap the exact building location again.';
         return;
       }
       dzSetDeliveryPoint(e.latlng);
     });
     document.getElementById('custArea').addEventListener('input', () => { if (document.getElementById('custLatitude').value) dzClearDeliveryPoint(); });
-    document.getElementById('custArea').addEventListener('focus', () => { document.getElementById('areaLocationActions').hidden = false; }, { once: true });
     document.getElementById('custGovernorate').addEventListener('change', () => { if (document.getElementById('custLatitude').value) dzClearDeliveryPoint(); });
-    document.getElementById('locateCustomer').addEventListener('click', () => {
-      const status = document.getElementById('custLocationStatus'), button = document.getElementById('locateCustomer');
-      if (!navigator.geolocation) { status.textContent = dzLang === 'ar' ? 'المتصفح لا يدعم تحديد الموقع؛ اختره من الخريطة.' : 'Location is unavailable in this browser; select it on the map.'; return; }
-      status.textContent = dzLang === 'ar' ? 'جارٍ تحديد موقعك بعد إذنك...' : 'Finding your location with your permission…';
-      button.disabled = true;
-      navigator.geolocation.getCurrentPosition(pos => {
-        const point = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        dzDeliveryMap.setView([point.lat, point.lng], 17);
-        dzSetDeliveryPoint(point);
-        button.disabled = false;
-      }, () => {
-        status.textContent = dzLang === 'ar' ? 'تعذّر الوصول إلى موقعك. اسمح بالإذن أو اختره من الخريطة.' : 'Could not get your location. Allow access or select it on the map.';
-        button.disabled = false;
-      }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
-    });
     setTimeout(() => dzDeliveryMap.invalidateSize(), 200);
   }
+
+  let dzLastAreaLocationTap = 0;
+  function dzLocateFromAreaField() {
+    const status = document.getElementById('custLocationStatus');
+    status.hidden = false;
+    const now = Date.now();
+    if (now - dzLastAreaLocationTap < 1500) return;
+    dzLastAreaLocationTap = now;
+    if (!navigator.geolocation) {
+      status.textContent = dzLang === 'ar' ? 'المتصفح لا يدعم تحديد الموقع؛ اختره يدويًا من الخريطة.' : 'Location is unavailable in this browser; choose it manually on the map.';
+      return;
+    }
+    status.textContent = dzLang === 'ar' ? 'جارٍ تحديد موقعك بعد إذنك...' : 'Finding your location with your permission…';
+    navigator.geolocation.getCurrentPosition(pos => {
+      const point = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      if (!dzDeliveryMap) {
+        status.textContent = dzLang === 'ar' ? 'تعذّر تحميل الخريطة؛ اختر الموقع يدويًا بعد إعادة المحاولة.' : 'The map is unavailable; retry or choose the point manually.';
+        return;
+      }
+      dzDeliveryMap.setView([point.lat, point.lng], 17);
+      dzSetDeliveryPoint(point);
+      const area = document.getElementById('custArea');
+      if (!area.value.trim()) {
+        area.value = dzLang === 'ar' ? 'موقعي الحالي' : 'Current location';
+        document.getElementById('errArea').style.display = 'none';
+      }
+    }, () => {
+      status.textContent = dzLang === 'ar' ? 'تعذّر الوصول إلى موقعك. اختر الموقع يدويًا من الخريطة أو تحقق من إذن المتصفح.' : 'Could not access your location. Choose it manually on the map or check browser permission.';
+    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  }
+  document.getElementById('custArea').addEventListener('click', dzLocateFromAreaField);
 
   document.getElementById('goToCheckout').addEventListener('click', () => { showView(checkoutView); dzInitDeliveryMap(); });
   document.getElementById('backToCart').addEventListener('click', () => showView(cartView));
@@ -2317,8 +2329,7 @@ Find your scent|اكتشف عطرك
 Enter your full name|أدخل اسمك بالكامل
 Enter your area|أدخل منطقتك
 Delivery location on map|موقع التوصيل على الخريطة
-Enter your area above, then zoom in and pin the exact delivery point. You can also use your current location.|اكتب المنطقة أو الحي أعلاه، ثم قرّب الخريطة وثبّت دبوسًا على مكان التوصيل بدقة. ويمكنك استخدام موقعك الحالي.
-Use My Location|استخدم موقعي الحالي
+Tap the area field to use your current location automatically, or pin the exact delivery point manually on the map.|اضغط على حقل المنطقة لاستخدام موقعك الحالي تلقائيًا، أو ثبّت دبوسًا يدويًا على موقع التوصيل في الخريطة.
 No location selected yet|لم يتم تحديد الموقع بعد
 Location is required|يجب تحديد موقع التوصيل على الخريطة
 Building Number|رقم العمارة
