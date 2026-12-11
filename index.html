@@ -587,6 +587,25 @@
     background: var(--black);
     color: var(--white);
   }
+  .checkout-location-pick {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font: 11px 'Montserrat', sans-serif;
+    letter-spacing: 0.05em;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .checkout-location-pick:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
+  .checkout-location-pick:hover { border-bottom-color: var(--gold); color: var(--white); }
   .checkout-form .required-star {
     color: var(--gold);
   }
@@ -1613,13 +1632,16 @@
       </select>
       <span class="form-error" id="errGovernorate">Required field</span>
 
-      <label><span class="required-star">*</span> Area / District</label>
-      <input type="text" id="custArea" placeholder="Enter your area" required>
+      <label for="custAreaPicker"><span class="required-star">*</span> Area / District</label>
+      <button type="button" id="custAreaPicker" class="checkout-location-pick" aria-label="Tap to locate automatically">
+        <span id="custAreaPrompt">Tap to locate automatically</span><span aria-hidden="true">⌖</span>
+      </button>
+      <input type="hidden" id="custArea" required>
       <span class="checkout-map-status" id="custLocationStatus" aria-live="polite" hidden>No location selected yet</span>
       <span class="form-error" id="errArea">Required field</span>
 
       <label><span class="required-star">*</span> Delivery location on map</label>
-      <p class="checkout-map-hint">Tap the area field and allow location access. The map pin is set automatically; manual selection is disabled.</p>
+      <p class="checkout-map-hint">Tap the area field to detect your location automatically. Manual typing and map pin selection are disabled.</p>
       <div id="custLocationMap" role="region" aria-label="Delivery location map"></div>
       <input type="hidden" id="custLatitude">
       <input type="hidden" id="custLongitude">
@@ -2020,6 +2042,8 @@
   function dzClearDeliveryPoint() {
     document.getElementById('custLatitude').value = '';
     document.getElementById('custLongitude').value = '';
+    document.getElementById('custArea').value = '';
+    dzSetAreaPrompt(false);
     if (dzDeliveryMarker && dzDeliveryMap) dzDeliveryMap.removeLayer(dzDeliveryMarker);
     dzDeliveryMarker = null;
     document.getElementById('custLocationStatus').textContent = dzLang === 'ar' ? 'تغيّرت المنطقة؛ اضغط حقل المنطقة مجددًا لتحديد موقعك' : 'Area changed; tap the area field again to locate yourself';
@@ -2038,12 +2062,18 @@
       maxZoom: 19,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
     }).addTo(dzDeliveryMap);
-    document.getElementById('custArea').addEventListener('input', () => { if (document.getElementById('custLatitude').value) dzClearDeliveryPoint(); });
     document.getElementById('custGovernorate').addEventListener('change', () => { if (document.getElementById('custLatitude').value) dzClearDeliveryPoint(); });
     setTimeout(() => dzDeliveryMap.invalidateSize(), 200);
   }
 
   let dzLastAreaLocationTap = 0;
+  function dzSetAreaPrompt(selected) {
+    const prompt = document.getElementById('custAreaPrompt');
+    if (!prompt) return;
+    prompt.textContent = selected
+      ? (dzLang === 'ar' ? 'تم تحديد موقعي — اضغط لإعادة التحديد' : 'Location detected — tap to update')
+      : (dzLang === 'ar' ? 'اضغط هنا لتحديد موقعي تلقائيًا' : 'Tap to locate automatically');
+  }
   function dzLocateFromAreaField() {
     const status = document.getElementById('custLocationStatus');
     status.hidden = false;
@@ -2063,16 +2093,14 @@
       }
       dzDeliveryMap.setView([point.lat, point.lng], 17);
       dzSetDeliveryPoint(point);
-      const area = document.getElementById('custArea');
-      if (!area.value.trim()) {
-        area.value = dzLang === 'ar' ? 'موقعي الحالي' : 'Current location';
-        document.getElementById('errArea').style.display = 'none';
-      }
+      document.getElementById('custArea').value = dzLang === 'ar' ? 'موقعي الحالي' : 'Current location';
+      document.getElementById('errArea').style.display = 'none';
+      dzSetAreaPrompt(true);
     }, error => {
       if (error && error.code === 1) {
         status.textContent = dzLang === 'ar'
-          ? 'تعذّر طلب إذن الموقع. أغلق فقاعات الدردشة أو التطبيقات العائمة فوق Chrome ثم اضغط هذا الحقل مجددًا. وتأكد من السماح بالموقع في إعدادات Chrome.'
-          : 'Chrome could not request location permission. Close chat bubbles or floating apps over Chrome, then tap this field again. Also allow location in Chrome site settings.';
+          ? 'لم يسمح Chrome بالوصول إلى موقعك. من إعدادات Chrome > إعدادات الموقع > الموقع، اسمح لهذا الموقع، وفعّل خدمة الموقع في الهاتف، ثم اضغط هنا مجددًا. لا يمكن للصفحة تجاوز رفض الإذن.'
+          : 'Chrome did not allow location access. In Chrome Settings > Site settings > Location, allow this site, turn on device location, then tap here again. A webpage cannot override a denied permission.';
       } else {
         status.textContent = dzLang === 'ar'
           ? 'تعذّر الحصول على موقعك. فعّل خدمة الموقع في الجهاز، ثم اضغط حقل المنطقة لإعادة المحاولة.'
@@ -2080,7 +2108,7 @@
       }
     }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
   }
-  document.getElementById('custArea').addEventListener('click', dzLocateFromAreaField);
+  document.getElementById('custAreaPicker').addEventListener('click', dzLocateFromAreaField);
 
   document.getElementById('goToCheckout').addEventListener('click', () => { showView(checkoutView); dzInitDeliveryMap(); });
   document.getElementById('backToCart').addEventListener('click', () => showView(cartView));
@@ -2130,7 +2158,7 @@
         status.hidden = false;
       }
       dzInitDeliveryMap();
-      document.getElementById('custArea').scrollIntoView({ block: 'center', behavior: 'smooth' });
+      document.getElementById('custAreaPicker').scrollIntoView({ block: 'center', behavior: 'smooth' });
     }
     else errMap.style.display = 'none';
     // the name must be real letters only: no digits or symbols
@@ -2276,7 +2304,7 @@ Aswan|أسوان
 Red Sea|البحر الأحمر
 New Valley|الوادي الجديد
 Matrouh|مطروح
-Area / District|المنطقة / الحي
+Area / District|المنطقة / الحي (تحديد تلقائي)
 Primary Phone|رقم الهاتف الأساسي
 Secondary Phone (optional)|رقم هاتف إضافي (اختياري)
 Secondary Phone|رقم هاتف إضافي
@@ -2333,9 +2361,10 @@ Heart notes|نوتات القلب
 Base notes|نوتات القاعدة
 Find your scent|اكتشف عطرك
 Enter your full name|أدخل اسمك بالكامل
-Enter your area|أدخل منطقتك
+Tap to locate automatically|اضغط هنا لتحديد موقعي تلقائيًا
+Location detected — tap to update|تم تحديد موقعي — اضغط لإعادة التحديد
 Delivery location on map|موقع التوصيل على الخريطة
-Tap the area field and allow location access. The map pin is set automatically; manual selection is disabled.|اضغط على حقل المنطقة واسمح بالوصول إلى الموقع؛ سيُثبت الدبوس تلقائيًا، والتحديد اليدوي غير متاح.
+Tap the area field to detect your location automatically. Manual typing and map pin selection are disabled.|اضغط على حقل المنطقة لتحديد موقعك تلقائيًا؛ الكتابة اليدوية واختيار الدبوس من الخريطة غير متاحين.
 No location selected yet|لم يتم تحديد الموقع بعد
 Location is required|الموقع مطلوب؛ اضغط حقل المنطقة لتحديده تلقائيًا
 Building Number|رقم العمارة
@@ -2526,6 +2555,11 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
   function dzSetLang(l) {
     dzLang = l;
     const ar = l === 'ar';
+    const area = document.getElementById('custArea');
+    if (area) {
+      if (area.value) area.value = ar ? 'موقعي الحالي' : 'Current location';
+      dzSetAreaPrompt(!!area.value);
+    }
     document.documentElement.lang = l; document.documentElement.dir = ar ? 'rtl' : 'ltr';
     if (ar) dzTrTree(document.body); else dzRestore();
     dzAttrs(ar);
