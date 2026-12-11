@@ -1,8 +1,19 @@
 {
   "rewrites": [
+    { "source": "/receipt/:token", "destination": "/receipt/index.html" },
     { "source": "/product/:id", "destination": "/index.html" },
     { "source": "/category/:id", "destination": "/index.html" },
     { "source": "/order/:id", "destination": "/index.html" },
     { "source": "/user/:id", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/receipt/:token",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }
+      ]
+    }
   ]
 }
