@@ -36,7 +36,7 @@
     <div class="mark" aria-hidden="true">✦</div>
     <div class="brand">DÉZEL</div>
     <h1>تأكيد استلامك</h1>
-    <p class="intro">أدخل رمز الاستلام لتسجيل استلامك بأمان.</p>
+    <p class="intro">يتفعّل الرابط بعد شحن الطلب وتسجيل رمز شركة الشحن. أدخل الرمز الذي تستلمه لاحقًا لتأكيد الاستلام بأمان.</p>
     <form id="claim-form" novalidate>
       <label for="receipt-code">رمز الاستلام</label>
       <input id="receipt-code" name="receipt_code" type="text" autocomplete="one-time-code" inputmode="text" required maxlength="100" aria-describedby="status" aria-label="رمز الاستلام">
@@ -58,7 +58,8 @@
         expired: ['انتهت صلاحية رمز الاستلام.', 'error'],
         locked: ['تم إيقاف المحاولة مؤقتًا. يرجى التواصل مع خدمة العملاء.', 'error'],
         already_used: ['تم استخدام رمز الاستلام من قبل.', 'error'],
-        order_not_eligible: ['هذا الطلب غير مؤهل لتأكيد الاستلام عبر هذا الرابط.', 'error']
+        order_not_eligible: ['هذا الطلب غير مؤهل لتأكيد الاستلام عبر هذا الرابط.', 'error'],
+        not_ready: ['لم يتم شحن الطلب أو تسجيل رمز شركة الشحن بعد. احتفظ بالرابط وحاول مرة أخرى بعد استلام الرمز.', 'error']
       };
       const token = (() => {
         const parts = window.location.pathname.split('/').filter(Boolean);

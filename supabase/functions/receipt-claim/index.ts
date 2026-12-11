@@ -20,7 +20,10 @@ const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY, { auth: { persistSess
 const encoder = new TextEncoder();
 
 function normalizeCode(value: unknown): string | null {
-  const code = String(value ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ').toUpperCase();
+  const code = String(value ?? '').normalize('NFKC')
+    .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
+    .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776))
+    .trim().replace(/\s+/g, ' ').toUpperCase();
   return code.length >= 3 && code.length <= 64 ? code : null;
 }
 
@@ -32,11 +35,14 @@ async function sha256(value: string): Promise<string> {
   return toHex(await crypto.subtle.digest('SHA-256', encoder.encode(value)));
 }
 
-async function hmac(token: string, code: string): Promise<string> {
+// The HMAC key is server-side only. Binding the MAC to the order lets admins
+// register the carrier code after shipment without retaining the bearer token.
+async function receiptCodeMac(orderId: string, code: string): Promise<string> {
   const key = await crypto.subtle.importKey(
-    'raw', encoder.encode(token), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'],
+    'raw', encoder.encode(SERVICE_ROLE_KEY), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'],
   );
-  return toHex(await crypto.subtle.sign('HMAC', key, encoder.encode(code)));
+  const payload = `DEZEL/receipt-code/v1:${orderId}:${code}`;
+  return toHex(await crypto.subtle.sign('HMAC', key, encoder.encode(payload)));
 }
 
 function base64Url(bytes: Uint8Array): string {
@@ -67,6 +73,10 @@ async function requireAdmin(req: Request): Promise<{ email: string } | null> {
   return { email };
 }
 
+function isOrderId(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ ok: false, status: 'method_not_allowed' }, 405);
@@ -86,12 +96,20 @@ Deno.serve(async (req: Request) => {
     if (body.action === 'claim') {
       const token = String(body.token ?? '');
       const code = normalizeCode(body.receipt_code);
-      if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || !code) {
-        return json({ ok: false, status: 'invalid' }, 400);
-      }
+      const validToken = /^(?:[0-9a-f]{64}|[A-Za-z0-9_-]{40,60})$/i.test(token);
+      if (!validToken || !code) return json({ ok: false, status: 'invalid' }, 400);
 
       const tokenHash = await sha256(token);
-      const codeMac = await hmac(token, code);
+      const { data: orderId, error: lookupError } = await admin.rpc('receipt_claim_order_id', {
+        p_token_hash: tokenHash,
+      });
+      if (lookupError) {
+        console.error('Receipt order lookup failure:', lookupError.message);
+        return json({ ok: false, status: 'temporarily_unavailable' }, 503);
+      }
+      if (!orderId || !isOrderId(String(orderId))) return json({ ok: false, status: 'invalid' }, 400);
+
+      const codeMac = await receiptCodeMac(String(orderId), code);
       const { data, error } = await admin.rpc('receipt_claim_redeem', {
         p_token_hash: tokenHash,
         p_code_mac: codeMac,
@@ -101,33 +119,53 @@ Deno.serve(async (req: Request) => {
         return json({ ok: false, status: 'temporarily_unavailable' }, 503);
       }
       const status = String(data?.status || 'invalid');
-      return json({ ok: status === 'success', status }, status === 'success' ? 200 : 400);
+      const httpStatus = status === 'success' ? 200 : status === 'not_ready' ? 409 : 400;
+      return json({ ok: status === 'success', status }, httpStatus);
     }
 
-    if (body.action === 'issue' || body.action === 'status') {
+    if (body.action === 'status') {
+      const caller = await requireAdmin(req);
+      if (!caller) return json({ ok: false, status: 'unauthorized' }, 401);
+      const orderId = String(body.order_id ?? '');
+      if (!isOrderId(orderId)) return json({ ok: false, status: 'invalid_order' }, 400);
+
+      const { data, error } = await admin.rpc('receipt_claim_status', { p_order_id: orderId });
+      if (error) {
+        console.error('Receipt status database failure:', error.message);
+        return json({ ok: false, status: 'temporarily_unavailable' }, 503);
+      }
+      return json({ ok: true, ...data });
+    }
+
+    if (body.action === 'set_code' || body.action === 'issue') {
       const caller = await requireAdmin(req);
       if (!caller) return json({ ok: false, status: 'unauthorized' }, 401);
 
       const orderId = String(body.order_id ?? '');
-      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(orderId)) {
-        return json({ ok: false, status: 'invalid_order' }, 400);
-      }
-
-      if (body.action === 'status') {
-        const { data, error } = await admin.rpc('receipt_claim_status', { p_order_id: orderId });
-        if (error) {
-          console.error('Receipt status database failure:', error.message);
-          return json({ ok: false, status: 'temporarily_unavailable' }, 503);
-        }
-        return json({ ok: true, ...data });
-      }
-
+      if (!isOrderId(orderId)) return json({ ok: false, status: 'invalid_order' }, 400);
       const code = normalizeCode(body.receipt_code);
       if (!code) return json({ ok: false, status: 'invalid_code' }, 400);
+      const codeMac = await receiptCodeMac(orderId, code);
 
+      if (body.action === 'set_code') {
+        const { data, error } = await admin.rpc('receipt_claim_set_code', {
+          p_order_id: orderId,
+          p_code_mac: codeMac,
+          p_set_by: caller.email,
+        });
+        if (error) {
+          console.error('Receipt code activation database failure:', error.message);
+          return json({ ok: false, status: 'temporarily_unavailable' }, 503);
+        }
+        const status = String(data?.status || 'activation_failed');
+        if (status !== 'activated') return json({ ok: false, status }, 409);
+        return json({ ok: true, status, expires_at: data.expires_at });
+      }
+
+      // Compatibility path for older orders that were created before links were
+      // included in invoices. New orders use the pre-created token from place_order.
       const token = randomToken();
       const tokenHash = await sha256(token);
-      const codeMac = await hmac(token, code);
       const { data, error } = await admin.rpc('receipt_claim_issue', {
         p_order_id: orderId,
         p_token_hash: tokenHash,
@@ -135,14 +173,13 @@ Deno.serve(async (req: Request) => {
         p_issued_by: caller.email,
       });
       if (error) {
-        console.error('Receipt issue database failure:', error.message);
+        console.error('Legacy receipt issue database failure:', error.message);
         return json({ ok: false, status: 'temporarily_unavailable' }, 503);
       }
       if (data?.status !== 'issued') {
         const status = String(data?.status || 'issue_failed');
         return json({ ok: false, status }, 409);
       }
-
       return json({
         ok: true,
         status: 'issued',
