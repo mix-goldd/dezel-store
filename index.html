@@ -2679,7 +2679,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     const search = sheet.querySelector('.dz-sheet-search'), list = sheet.querySelector('.dz-sheet-list');
     const sync = () => {
       const option = sel.options[sel.selectedIndex];
-      btn.firstChild.textContent = option ? (option.value ? dzAreaLabel(option.value) : (dzLang === 'ar' ? 'اختر المحافظة أولًا...' : 'Select governorate first...')) : '';
+      btn.firstChild.textContent = option ? (option.value ? dzAreaLabel(option.value) : option.text) : '';
       btn.classList.toggle('has-value', sel.value !== '');
       btn.disabled = sel.disabled;
       btn.setAttribute('aria-disabled', String(sel.disabled));
