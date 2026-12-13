@@ -24,8 +24,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&family=Cairo:wght@300;400;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&family=Cairo:wght@300;400;600&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
-<script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <style>
   :root {
     --black: #080808;
@@ -611,8 +609,6 @@
   }
   .checkout-map-hint { color: var(--muted); font-size: 10px; line-height: 1.7; margin-top: -8px; }
   .checkout-map-status { color: var(--muted); font-size: 10px; line-height: 1.6; }
-  #custLocationMap { width: 100%; height: 250px; border: 1px solid var(--border); border-radius: 4px; background: #181818; z-index: 1; }
-  #custLocationMap .leaflet-control-attribution { font-size: 9px; }
   .checkout-buttons {
     display: flex;
     gap: 10px;
@@ -1632,20 +1628,11 @@
       </select>
       <span class="form-error" id="errGovernorate">Required field</span>
 
-      <label for="custAreaPicker"><span class="required-star">*</span> Area / District</label>
-      <button type="button" id="custAreaPicker" class="checkout-location-pick" aria-label="Tap to locate automatically">
-        <span id="custAreaPrompt">Tap to locate automatically</span><span aria-hidden="true">⌖</span>
-      </button>
-      <input type="hidden" id="custArea" required>
-      <span class="checkout-map-status" id="custLocationStatus" aria-live="polite" hidden>No location selected yet</span>
+      <label for="custArea"><span class="required-star">*</span> Area / District</label>
+      <select id="custArea" required disabled>
+        <option value="">Select governorate first...</option>
+      </select>
       <span class="form-error" id="errArea">Required field</span>
-
-      <label><span class="required-star">*</span> Delivery location on map</label>
-      <p class="checkout-map-hint">Tap the area field to detect your location automatically. Manual typing and map pin selection are disabled.</p>
-      <div id="custLocationMap" role="region" aria-label="Delivery location map"></div>
-      <input type="hidden" id="custLatitude">
-      <input type="hidden" id="custLongitude">
-      <span class="form-error" id="errMap">Location is required</span>
 
       <label><span class="required-star">*</span> Building Number</label>
       <input type="text" id="custBuildingNumber" placeholder="Enter your building number" maxlength="80" autocomplete="address-line2" required>
@@ -2026,91 +2013,7 @@
     view.classList.add('active');
   }
 
-  let dzDeliveryMap = null, dzDeliveryMarker = null;
-  function dzSetDeliveryPoint(latlng) {
-    if (!dzDeliveryMap || !window.L || !latlng) return;
-    const lat = Number(latlng.lat), lng = Number(latlng.lng);
-    if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) return;
-    if (!dzDeliveryMarker) dzDeliveryMarker = L.marker([lat, lng], { draggable: false }).addTo(dzDeliveryMap);
-    else dzDeliveryMarker.setLatLng([lat, lng]);
-    document.getElementById('custLatitude').value = lat.toFixed(7);
-    document.getElementById('custLongitude').value = lng.toFixed(7);
-    document.getElementById('custLocationStatus').textContent = (dzLang === 'ar' ? 'تم تحديد الموقع: ' : 'Location selected: ') + lat.toFixed(5) + ', ' + lng.toFixed(5);
-    document.getElementById('custLocationStatus').hidden = false;
-    document.getElementById('errMap').style.display = 'none';
-  }
-  function dzClearDeliveryPoint() {
-    document.getElementById('custLatitude').value = '';
-    document.getElementById('custLongitude').value = '';
-    document.getElementById('custArea').value = '';
-    dzSetAreaPrompt(false);
-    if (dzDeliveryMarker && dzDeliveryMap) dzDeliveryMap.removeLayer(dzDeliveryMarker);
-    dzDeliveryMarker = null;
-    document.getElementById('custLocationStatus').textContent = dzLang === 'ar' ? 'تغيّرت المنطقة؛ اضغط حقل المنطقة مجددًا لتحديد موقعك' : 'Area changed; tap the area field again to locate yourself';
-    document.getElementById('custLocationStatus').hidden = false;
-  }
-  function dzInitDeliveryMap() {
-    const mapEl = document.getElementById('custLocationMap');
-    if (dzDeliveryMap) { setTimeout(() => dzDeliveryMap.invalidateSize(), 200); return; }
-    if (!window.L) {
-      document.getElementById('custLocationStatus').textContent = dzLang === 'ar' ? 'تعذّر تحميل الخريطة. تحقق من الاتصال ثم أعد المحاولة.' : 'Map failed to load. Check your connection and try again.';
-      document.getElementById('custLocationStatus').hidden = false;
-      return;
-    }
-    dzDeliveryMap = L.map(mapEl, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false }).setView([30.0444, 31.2357], 6);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
-    }).addTo(dzDeliveryMap);
-    document.getElementById('custGovernorate').addEventListener('change', () => { if (document.getElementById('custLatitude').value) dzClearDeliveryPoint(); });
-    setTimeout(() => dzDeliveryMap.invalidateSize(), 200);
-  }
-
-  let dzLastAreaLocationTap = 0;
-  function dzSetAreaPrompt(selected) {
-    const prompt = document.getElementById('custAreaPrompt');
-    if (!prompt) return;
-    prompt.textContent = selected
-      ? (dzLang === 'ar' ? 'تم تحديد موقعي — اضغط لإعادة التحديد' : 'Location detected — tap to update')
-      : (dzLang === 'ar' ? 'اضغط هنا لتحديد موقعي تلقائيًا' : 'Tap to locate automatically');
-  }
-  function dzLocateFromAreaField() {
-    const status = document.getElementById('custLocationStatus');
-    status.hidden = false;
-    const now = Date.now();
-    if (now - dzLastAreaLocationTap < 1500) return;
-    dzLastAreaLocationTap = now;
-    if (!navigator.geolocation) {
-      status.textContent = dzLang === 'ar' ? 'هذا المتصفح لا يدعم تحديد الموقع. افتح المتجر في Chrome وفعّل إذن الموقع.' : 'This browser does not support location. Open the store in Chrome and enable location permission.';
-      return;
-    }
-    status.textContent = dzLang === 'ar' ? 'جارٍ تحديد موقعك بعد إذنك...' : 'Finding your location with your permission…';
-    navigator.geolocation.getCurrentPosition(pos => {
-      const point = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-      if (!dzDeliveryMap) {
-        status.textContent = dzLang === 'ar' ? 'تعذّر تحميل الخريطة. تحقق من الاتصال ثم أعد المحاولة.' : 'The map failed to load. Check your connection and try again.';
-        return;
-      }
-      dzDeliveryMap.setView([point.lat, point.lng], 17);
-      dzSetDeliveryPoint(point);
-      document.getElementById('custArea').value = dzLang === 'ar' ? 'موقعي الحالي' : 'Current location';
-      document.getElementById('errArea').style.display = 'none';
-      dzSetAreaPrompt(true);
-    }, error => {
-      if (error && error.code === 1) {
-        status.textContent = dzLang === 'ar'
-          ? 'لم يسمح Chrome بالوصول إلى موقعك. من إعدادات Chrome > إعدادات الموقع > الموقع، اسمح لهذا الموقع، وفعّل خدمة الموقع في الهاتف، ثم اضغط هنا مجددًا. لا يمكن للصفحة تجاوز رفض الإذن.'
-          : 'Chrome did not allow location access. In Chrome Settings > Site settings > Location, allow this site, turn on device location, then tap here again. A webpage cannot override a denied permission.';
-      } else {
-        status.textContent = dzLang === 'ar'
-          ? 'تعذّر الحصول على موقعك. فعّل خدمة الموقع في الجهاز، ثم اضغط حقل المنطقة لإعادة المحاولة.'
-          : 'Could not get your location. Turn on device location services, then tap the area field to retry.';
-      }
-    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
-  }
-  document.getElementById('custAreaPicker').addEventListener('click', dzLocateFromAreaField);
-
-  document.getElementById('goToCheckout').addEventListener('click', () => { showView(checkoutView); dzInitDeliveryMap(); });
+  document.getElementById('goToCheckout').addEventListener('click', () => showView(checkoutView));
   document.getElementById('backToCart').addEventListener('click', () => showView(cartView));
   document.getElementById('backToCartFromInvoice').addEventListener('click', () => showView(cartView));
 
@@ -2147,20 +2050,6 @@
       if (!el.value.trim()) { errEl.style.display = 'block'; valid = false; }
       else { errEl.style.display = 'none'; }
     });
-    const latRaw = document.getElementById('custLatitude').value, lngRaw = document.getElementById('custLongitude').value;
-    const lat = Number(latRaw), lng = Number(lngRaw), locationOk = !!latRaw && !!lngRaw && Number.isFinite(lat) && Number.isFinite(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
-    const errMap = document.getElementById('errMap');
-    if (!locationOk) {
-      errMap.style.display = 'block'; valid = false;
-      const status = document.getElementById('custLocationStatus');
-      if (status.hidden) {
-        status.textContent = dzLang === 'ar' ? 'اضغط حقل المنطقة واسمح بإذن الموقع لتحديد موقعك تلقائيًا.' : 'Tap the area field and allow location permission to locate yourself automatically.';
-        status.hidden = false;
-      }
-      dzInitDeliveryMap();
-      document.getElementById('custAreaPicker').scrollIntoView({ block: 'center', behavior: 'smooth' });
-    }
-    else errMap.style.display = 'none';
     // the name must be real letters only: no digits or symbols
     const eN = document.getElementById('errNameFmt'), nv = document.getElementById('custName').value.trim();
     if (nv && !dzNameOk(nv)) {
@@ -2361,12 +2250,6 @@ Heart notes|نوتات القلب
 Base notes|نوتات القاعدة
 Find your scent|اكتشف عطرك
 Enter your full name|أدخل اسمك بالكامل
-Tap to locate automatically|اضغط هنا لتحديد موقعي تلقائيًا
-Location detected — tap to update|تم تحديد موقعي — اضغط لإعادة التحديد
-Delivery location on map|موقع التوصيل على الخريطة
-Tap the area field to detect your location automatically. Manual typing and map pin selection are disabled.|اضغط على حقل المنطقة لتحديد موقعك تلقائيًا؛ الكتابة اليدوية واختيار الدبوس من الخريطة غير متاحين.
-No location selected yet|لم يتم تحديد الموقع بعد
-Location is required|الموقع مطلوب؛ اضغط حقل المنطقة لتحديده تلقائيًا
 Building Number|رقم العمارة
 Enter your building number|أدخل رقم العمارة
 Your email address|بريدك الإلكتروني
@@ -2675,6 +2558,49 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
   if (dzStart === 'ar') dzSetLang('ar');
   dzRoute();
 
+  // ========== DEPENDENT AREA / DISTRICT LIST ==========
+  const dzAreasByGovernorate = {
+    Cairo: ['Nasr City', 'New Cairo', 'Heliopolis', 'Maadi', 'Mokattam', 'Shorouk City', 'New Capital', 'Downtown Cairo', 'Ain Shams', 'Shubra'],
+    Alexandria: ['Sidi Bishr', 'Smouha', 'Victoria', 'Miami', 'Gleem', 'Stanley', 'San Stefano', 'Mandara', 'Agami', 'Moharam Bek', 'Roushdy', 'Laurent'],
+    Giza: ['Dokki', 'Mohandessin', 'Haram', 'Faisal', '6th of October', 'Sheikh Zayed', 'Hadayek October', 'Imbaba', 'Agouza', 'Bulaq El Dakrour'],
+    Qalyubia: ['Banha', 'Shubra El Kheima', 'Obour City', 'Qalyub', 'Khosous', 'Khanka', 'Toukh', 'Qaha'],
+    Dakahlia: ['Mansoura', 'Talkha', 'Mit Ghamr', 'Aga', 'Sherbin', 'Dikirnis', 'Belqas', 'Manzala'],
+    Sharqia: ['Zagazig', '10th of Ramadan', 'Belbeis', 'Minya El Qamh', 'Abu Hammad', 'Faqous', 'Hehia'],
+    Gharbia: ['Tanta', 'Mahalla El Kubra', 'Kafr El Zayat', 'Zefta', 'Samanoud', 'Qutour', 'Basyoun'],
+    Monufia: ['Shebin El Kom', 'Menouf', 'Sadat City', 'Ashmoun', 'Quesna', 'Tala', 'Berket El Sab'],
+    Beheira: ['Damanhur', 'Kafr El Dawwar', 'Rashid', 'Edku', 'Abu Hummus', 'Hosh Essa', 'Kom Hamada'],
+    'Kafr El Sheikh': ['Kafr El Sheikh', 'Desouk', 'Biyala', 'Metoubes', 'Fuwwah', 'Baltim', 'Hamoul'],
+    Damietta: ['Damietta', 'New Damietta', 'Ras El Bar', 'Faraskour', 'Kafr Saad', 'El Zarqa'],
+    'Port Said': ['Al Arab', 'Al Dawahy', 'Al Manakh', 'Al Zohour', 'Port Fouad', 'East Port Said'],
+    Ismailia: ['Ismailia', 'Fayed', 'Qantara East', 'Qantara West', 'Abu Suwir', 'Tell El Kebir'],
+    Suez: ['Suez', 'Arbaeen', 'Ataqa', 'Faisal', 'Ganayen'],
+    'North Sinai': ['Arish', 'Bir El Abd', 'Sheikh Zuweid', 'Rafah', 'Nakhl', 'Hasna'],
+    'South Sinai': ['Sharm El Sheikh', 'Dahab', 'Nuweiba', 'Taba', 'Saint Catherine', 'El Tor', 'Ras Sidr'],
+    Faiyum: ['Faiyum', 'Sinnuris', 'Tamiya', 'Ibsheway', 'Youssef El Seddik', 'Etsa'],
+    'Beni Suef': ['Beni Suef', 'New Beni Suef', 'Al Wasta', 'Nasser', 'Beba', 'Fashn', 'Ihnasiya'],
+    Minya: ['Minya', 'New Minya', 'Mallawi', 'Samalut', 'Maghagha', 'Beni Mazar', 'Abu Qurqas'],
+    Asyut: ['Asyut', 'New Asyut', 'Manfalut', 'Abnoub', 'Dairut', 'Qusiya', 'Sahel Selim'],
+    Sohag: ['Sohag', 'Akhmim', 'Girga', 'Tahta', 'Juhayna', 'Maragha', 'Dar El Salam'],
+    Qena: ['Qena', 'Nag Hammadi', 'Qus', 'Dishna', 'Farshout'],
+    Luxor: ['Luxor', 'New Luxor', 'Karnak', 'Armant', 'Esna', 'Qurna'],
+    Aswan: ['Aswan', 'New Aswan', 'Kom Ombo', 'Edfu', 'Abu Simbel', 'Daraw'],
+    'Red Sea': ['Hurghada', 'El Gouna', 'Sahl Hasheesh', 'Makadi Bay', 'Soma Bay', 'Safaga', 'Marsa Alam'],
+    'New Valley': ['Kharga', 'Dakhla', 'Baris', 'Farafra', 'Mut'],
+    Matrouh: ['Marsa Matrouh', 'Alamein', 'North Coast', 'Sidi Barrani', 'Siwa', 'Dabaa']
+  };
+  const dzAreaSelect = document.getElementById('custArea');
+  const dzGovernorateSelect = document.getElementById('custGovernorate');
+  const dzAreaEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function dzRefreshAreas() {
+    const gov = dzGovernorateSelect.value, areas = dzAreasByGovernorate[gov] || [];
+    dzAreaSelect.innerHTML = '<option value="">' + (gov ? 'Select area / district...' : 'Select governorate first...') + '</option>' + areas.map(area => '<option value="' + dzAreaEsc(area) + '">' + dzAreaEsc(area) + '</option>').join('');
+    dzAreaSelect.disabled = !gov;
+    dzAreaSelect.value = '';
+    document.getElementById('errArea').style.display = 'none';
+  }
+  dzGovernorateSelect.addEventListener('change', dzRefreshAreas);
+  dzRefreshAreas();
+
   // ========== CUSTOM GOVERNORATE DROPDOWN ==========
   (function () {
     const sel = document.getElementById('custGovernorate');
@@ -2874,7 +2800,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     btn.disabled = true;
     try {
       const r = await fetch(DEZEL.url + '/rest/v1/rpc/place_order', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: DEZEL.key, Authorization: 'Bearer ' + DEZEL.key },
-        body: JSON.stringify({ p_customer: { name: val('custName'), governorate: dzGovKey(), area: val('custArea'), building_number: val('custBuildingNumber'), delivery_latitude: val('custLatitude'), delivery_longitude: val('custLongitude'), phone: val('custPhone'), phone2: val('custPhone2') }, p_items: dzCart.map(x => ({ id: x.id, qty: x.qty, variant: x.vid || null })) }) });
+        body: JSON.stringify({ p_customer: { name: val('custName'), governorate: dzGovKey(), area: val('custArea'), building_number: val('custBuildingNumber'), phone: val('custPhone'), phone2: val('custPhone2') }, p_items: dzCart.map(x => ({ id: x.id, qty: x.qty, variant: x.vid || null })) }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j && j.message || 'fail');
       const set = (id, v) => { document.getElementById(id).textContent = v; };
@@ -2889,8 +2815,8 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
       showView(invoiceView);
       dzPrepInvoice();
     } catch (e) {
-      const badName = /invalid name/i.test(e.message), badBuilding = /invalid building number/i.test(e.message), badLocation = /invalid delivery location/i.test(e.message), dup = /duplicate number/i.test(e.message), bad = !dup && /phone/i.test(e.message), oos = /stock|unavailable/i.test(e.message);
-      if (badName) say('Please enter your name using letters only, with no numbers or symbols', 'اكتب اسمك بالحروف فقط، من غير أرقام أو رموز'); else if (badBuilding) say('Enter your building number', 'اكتب رقم العمارة'); else if (badLocation) say('Select the exact delivery location on the map', 'حدّد موقع التوصيل بدقة على الخريطة'); else if (dup) say('The secondary phone must be different from the primary phone', 'الرقم الاحتياطي لازم يكون مختلف عن الرقم الأساسي'); else say(bad ? 'Please enter a valid Egyptian mobile number' : oos ? 'Some items are no longer available. Please review your bag' : 'Could not place the order. Please try again', bad ? 'اكتب رقم موبايل مصري صحيح' : oos ? 'بعض المنتجات خلصت أو مش متاحة. راجع السلة' : 'تعذّر إرسال الطلب. حاول مرة تانية');
+      const badName = /invalid name/i.test(e.message), badBuilding = /invalid building number/i.test(e.message), dup = /duplicate number/i.test(e.message), bad = !dup && /phone/i.test(e.message), oos = /stock|unavailable/i.test(e.message);
+      if (badName) say('Please enter your name using letters only, with no numbers or symbols', 'اكتب اسمك بالحروف فقط، من غير أرقام أو رموز'); else if (badBuilding) say('Enter your building number', 'اكتب رقم العمارة'); else if (dup) say('The secondary phone must be different from the primary phone', 'الرقم الاحتياطي لازم يكون مختلف عن الرقم الأساسي'); else say(bad ? 'Please enter a valid Egyptian mobile number' : oos ? 'Some items are no longer available. Please review your bag' : 'Could not place the order. Please try again', bad ? 'اكتب رقم موبايل مصري صحيح' : oos ? 'بعض المنتجات خلصت أو مش متاحة. راجع السلة' : 'تعذّر إرسال الطلب. حاول مرة تانية');
     }
     btn.disabled = false;
   }
