@@ -2600,7 +2600,9 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
   const dzGovernorateSelect = document.getElementById('custGovernorate');
   const dzAreaEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function dzRefreshAreas() {
-    const gov = dzGovernorateSelect.value, areas = dzAreasByGovernorate[gov] || [];
+    const selectedGovernorate = dzGovernorateSelect.options[dzGovernorateSelect.selectedIndex];
+    const gov = selectedGovernorate ? String(dzOrig.get(selectedGovernorate.firstChild) || selectedGovernorate.value).trim() : '';
+    const areas = dzAreasByGovernorate[gov] || [];
     const selected = dzAreaSelect.value;
     dzAreaSelect.innerHTML = '<option value="">' + (gov ? (dzLang === 'ar' ? 'اختر المنطقة أو الحي...' : 'Select area / district...') : (dzLang === 'ar' ? 'اختر المحافظة أولًا...' : 'Select governorate first...')) + '</option>' + areas.map(area => '<option value="' + dzAreaEsc(area) + '">' + dzAreaEsc(dzAreaLabel(area)) + '</option>').join('');
     dzAreaSelect.disabled = !gov;
