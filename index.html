@@ -2438,11 +2438,6 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
   function dzSetLang(l) {
     dzLang = l;
     const ar = l === 'ar';
-    const area = document.getElementById('custArea');
-    if (area) {
-      if (area.value) area.value = ar ? 'موقعي الحالي' : 'Current location';
-      dzSetAreaPrompt(!!area.value);
-    }
     document.documentElement.lang = l; document.documentElement.dir = ar ? 'rtl' : 'ltr';
     if (ar) dzTrTree(document.body); else dzRestore();
     dzAttrs(ar);
