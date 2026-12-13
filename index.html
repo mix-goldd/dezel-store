@@ -2446,6 +2446,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     if (dzRemoteDataReady) dzRefreshProductNames();
     dzRoute();
     if (window.dzSyncSelect) window.dzSyncSelect();
+    if (window.dzSyncArea) window.dzSyncArea();
     if (window.dzCmsLang) window.dzCmsLang();
     if (window.bnLang) window.bnLang();
     if (window.dzCartLang) window.dzCartLang();
@@ -2592,6 +2593,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     dzAreaSelect.disabled = !gov;
     dzAreaSelect.value = '';
     document.getElementById('errArea').style.display = 'none';
+    if (window.dzSyncArea) window.dzSyncArea();
   }
   dzGovernorateSelect.addEventListener('change', dzRefreshAreas);
   dzRefreshAreas();
@@ -2644,6 +2646,61 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     search.addEventListener('input', render);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) { e.stopPropagation(); close(); } }, true);
     window.dzSyncSelect = sync;
+    sync();
+  })();
+
+  // ========== CUSTOM AREA / DISTRICT DROPDOWN ==========
+  (function () {
+    const sel = document.getElementById('custArea');
+    sel.style.display = 'none';
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'dz-select';
+    btn.innerHTML = '<span></span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+    sel.insertAdjacentElement('afterend', btn);
+    const sheet = document.createElement('div');
+    sheet.className = 'dz-sheet';
+    sheet.innerHTML = '<div class="dz-sheet-bg"></div><div class="dz-sheet-panel"><div class="dz-sheet-grab"></div><div class="dz-sheet-title">Area / District</div><input class="dz-sheet-search" type="text" autocomplete="off"><ul class="dz-sheet-list"></ul></div>';
+    document.body.appendChild(sheet);
+    const search = sheet.querySelector('.dz-sheet-search'), list = sheet.querySelector('.dz-sheet-list');
+    const sync = () => {
+      const option = sel.options[sel.selectedIndex];
+      btn.firstChild.textContent = option ? option.text : 'Select governorate first...';
+      btn.classList.toggle('has-value', sel.value !== '');
+      btn.disabled = sel.disabled;
+      if (sel.disabled) { sheet.classList.remove('open'); btn.classList.remove('open'); }
+    };
+    const close = () => { sheet.classList.remove('open'); btn.classList.remove('open'); };
+    const render = () => {
+      const q = search.value.trim().toLowerCase();
+      list.innerHTML = '';
+      [...sel.options].slice(1).forEach(o => {
+        if (q && !o.text.toLowerCase().includes(q)) return;
+        const li = document.createElement('li');
+        li.textContent = o.text;
+        if (o.index === sel.selectedIndex) li.className = 'on';
+        li.addEventListener('click', () => {
+          sel.selectedIndex = o.index;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          document.getElementById('errArea').style.display = 'none';
+          sync(); close();
+        });
+        list.appendChild(li);
+      });
+      if (!list.children.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = dzLang === 'ar' ? 'لا توجد مناطق' : 'No areas found'; list.appendChild(li); }
+    };
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      search.value = '';
+      search.placeholder = dzLang === 'ar' ? 'ابحث عن منطقة أو حي...' : 'Search area or district...';
+      render();
+      sheet.classList.add('open'); btn.classList.add('open');
+      const on = list.querySelector('.on');
+      if (on) list.scrollTop = on.offsetTop - list.clientHeight / 2 + on.clientHeight / 2;
+    });
+    sheet.querySelector('.dz-sheet-bg').addEventListener('click', close);
+    search.addEventListener('input', render);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) { e.stopPropagation(); close(); } }, true);
+    window.dzSyncArea = sync;
     sync();
   })();
 
