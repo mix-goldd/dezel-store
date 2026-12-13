@@ -2584,14 +2584,27 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     'New Valley': ['Kharga', 'Dakhla', 'Baris', 'Farafra', 'Mut'],
     Matrouh: ['Marsa Matrouh', 'Alamein', 'North Coast', 'Sidi Barrani', 'Siwa', 'Dabaa']
   };
+  const dzAreaNamesAr = {
+    'Nasr City': 'مدينة نصر', 'New Cairo': 'القاهرة الجديدة', Heliopolis: 'مصر الجديدة', Maadi: 'المعادي', Mokattam: 'المقطم',
+    'Sidi Bishr': 'سيدي بشر', Smouha: 'سموحة', Victoria: 'فيكتوريا', Miami: 'ميامي', Gleem: 'جليم', Stanley: 'ستانلي', 'San Stefano': 'سان ستيفانو', Mandara: 'المندرة', Agami: 'العجمي', 'Moharam Bek': 'محرم بك', Roushdy: 'رشدي', Laurent: 'لوران',
+    Dokki: 'الدقي', Mohandessin: 'المهندسين', Haram: 'الهرم', Faisal: 'فيصل', Imbaba: 'إمبابة', Agouza: 'العجوزة',
+    Banha: 'بنها', 'Shubra El Kheima': 'شبرا الخيمة', 'Obour City': 'مدينة العبور', Qalyub: 'قليوب', Mansoura: 'المنصورة', Talkha: 'طلخا',
+    Zagazig: 'الزقازيق', Tanta: 'طنطا', 'Mahalla El Kubra': 'المحلة الكبرى', 'Shebin El Kom': 'شبين الكوم', Menouf: 'منوف',
+    Damanhur: 'دمنهور', 'Kafr El Dawwar': 'كفر الدوار', Damietta: 'دمياط', 'New Damietta': 'دمياط الجديدة', 'Ras El Bar': 'رأس البر',
+    'Port Fouad': 'بورفؤاد', Ismailia: 'الإسماعيلية', Suez: 'السويس', Arish: 'العريش', 'Sharm El Sheikh': 'شرم الشيخ', Dahab: 'دهب',
+    Faiyum: 'الفيوم', 'Beni Suef': 'بني سويف', Minya: 'المنيا', Asyut: 'أسيوط', Sohag: 'سوهاج', Qena: 'قنا', Luxor: 'الأقصر', Aswan: 'أسوان',
+    Hurghada: 'الغردقة', 'Marsa Matrouh': 'مرسى مطروح', Siwa: 'سيوة'
+  };
+  const dzAreaLabel = value => dzLang === 'ar' ? (dzAreaNamesAr[value] || value) : value;
   const dzAreaSelect = document.getElementById('custArea');
   const dzGovernorateSelect = document.getElementById('custGovernorate');
   const dzAreaEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function dzRefreshAreas() {
     const gov = dzGovernorateSelect.value, areas = dzAreasByGovernorate[gov] || [];
-    dzAreaSelect.innerHTML = '<option value="">' + (gov ? 'Select area / district...' : 'Select governorate first...') + '</option>' + areas.map(area => '<option value="' + dzAreaEsc(area) + '">' + dzAreaEsc(area) + '</option>').join('');
+    const selected = dzAreaSelect.value;
+    dzAreaSelect.innerHTML = '<option value="">' + (gov ? (dzLang === 'ar' ? 'اختر المنطقة أو الحي...' : 'Select area / district...') : (dzLang === 'ar' ? 'اختر المحافظة أولًا...' : 'Select governorate first...')) + '</option>' + areas.map(area => '<option value="' + dzAreaEsc(area) + '">' + dzAreaEsc(dzAreaLabel(area)) + '</option>').join('');
     dzAreaSelect.disabled = !gov;
-    dzAreaSelect.value = '';
+    dzAreaSelect.value = areas.includes(selected) ? selected : '';
     document.getElementById('errArea').style.display = 'none';
     if (window.dzSyncArea) window.dzSyncArea();
   }
@@ -2664,9 +2677,10 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     const search = sheet.querySelector('.dz-sheet-search'), list = sheet.querySelector('.dz-sheet-list');
     const sync = () => {
       const option = sel.options[sel.selectedIndex];
-      btn.firstChild.textContent = option ? option.text : 'Select governorate first...';
+      btn.firstChild.textContent = option ? (option.value ? dzAreaLabel(option.value) : (dzLang === 'ar' ? 'اختر المحافظة أولًا...' : 'Select governorate first...')) : '';
       btn.classList.toggle('has-value', sel.value !== '');
       btn.disabled = sel.disabled;
+      btn.setAttribute('aria-disabled', String(sel.disabled));
       if (sel.disabled) { sheet.classList.remove('open'); btn.classList.remove('open'); }
     };
     const close = () => { sheet.classList.remove('open'); btn.classList.remove('open'); };
@@ -2674,9 +2688,10 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
       const q = search.value.trim().toLowerCase();
       list.innerHTML = '';
       [...sel.options].slice(1).forEach(o => {
-        if (q && !o.text.toLowerCase().includes(q)) return;
+        const label = dzAreaLabel(o.value || o.text);
+        if (q && !label.toLowerCase().includes(q)) return;
         const li = document.createElement('li');
-        li.textContent = o.text;
+        li.textContent = label;
         if (o.index === sel.selectedIndex) li.className = 'on';
         li.addEventListener('click', () => {
           sel.selectedIndex = o.index;
@@ -2701,6 +2716,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     search.addEventListener('input', render);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) { e.stopPropagation(); close(); } }, true);
     window.dzSyncArea = sync;
+    document.querySelector('label[for="custArea"]').addEventListener('click', e => { e.preventDefault(); if (!btn.disabled) btn.click(); });
     sync();
   })();
 
