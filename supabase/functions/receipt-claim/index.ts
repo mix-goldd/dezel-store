@@ -23,7 +23,7 @@ function normalizeCode(value: unknown): string | null {
   const code = String(value ?? '').normalize('NFKC')
     .replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 1632))
     .replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 1776))
-    .trim().replace(/\s+/g, ' ').toUpperCase();
+    .trim().replace(/^#+|#+$/g, '').replace(/\s+/g, ' ').toUpperCase();
   return code.length >= 3 && code.length <= 64 ? code : null;
 }
 

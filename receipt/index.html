@@ -39,7 +39,7 @@
     <p class="intro">يتفعّل الرابط بعد شحن الطلب وتسجيل رمز شركة الشحن. أدخل الرمز الذي تستلمه لاحقًا لتأكيد الاستلام بأمان.</p>
     <form id="claim-form" novalidate>
       <label for="receipt-code">رمز الاستلام</label>
-      <input id="receipt-code" name="receipt_code" type="text" autocomplete="one-time-code" inputmode="text" required maxlength="100" aria-describedby="status" aria-label="رمز الاستلام">
+      <input id="receipt-code" name="receipt_code" type="text" autocomplete="one-time-code" inputmode="text" required maxlength="100" aria-describedby="status" aria-label="رمز الاستلام" placeholder="مثال: DZ001012">
       <button id="submit" type="submit">تأكيد الاستلام</button>
       <p class="message" id="status" role="status" aria-live="polite"></p>
     </form>
@@ -67,6 +67,9 @@
         try { return decodeURIComponent(parts[1]); } catch (_) { return ''; }
       })();
       const show = (text, kind) => { status.textContent = text; status.dataset.kind = kind; };
+      codeField.addEventListener('input', () => {
+        codeField.value = codeField.value.replace(/^#+|#+$/g, '');
+      });
 
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
