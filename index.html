@@ -2193,7 +2193,7 @@ Aswan|أسوان
 Red Sea|البحر الأحمر
 New Valley|الوادي الجديد
 Matrouh|مطروح
-Area / District|المنطقة / الحي (تحديد تلقائي)
+Area / District|المنطقة / الحي
 Primary Phone|رقم الهاتف الأساسي
 Secondary Phone (optional)|رقم هاتف إضافي (اختياري)
 Secondary Phone|رقم هاتف إضافي
@@ -2556,52 +2556,139 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
 
   // ========== DEPENDENT AREA / DISTRICT LIST ==========
   const dzAreasByGovernorate = {
-    Cairo: ['Nasr City', 'New Cairo', 'Heliopolis', 'Maadi', 'Mokattam', 'Shorouk City', 'New Capital', 'Downtown Cairo', 'Ain Shams', 'Shubra'],
-    Alexandria: ['Sidi Bishr', 'Smouha', 'Victoria', 'Miami', 'Gleem', 'Stanley', 'San Stefano', 'Mandara', 'Agami', 'Moharam Bek', 'Roushdy', 'Laurent'],
-    Giza: ['Dokki', 'Mohandessin', 'Haram', 'Faisal', '6th of October', 'Sheikh Zayed', 'Hadayek October', 'Imbaba', 'Agouza', 'Bulaq El Dakrour'],
-    Qalyubia: ['Banha', 'Shubra El Kheima', 'Obour City', 'Qalyub', 'Khosous', 'Khanka', 'Toukh', 'Qaha'],
-    Dakahlia: ['Mansoura', 'Talkha', 'Mit Ghamr', 'Aga', 'Sherbin', 'Dikirnis', 'Belqas', 'Manzala'],
-    Sharqia: ['Zagazig', '10th of Ramadan', 'Belbeis', 'Minya El Qamh', 'Abu Hammad', 'Faqous', 'Hehia'],
-    Gharbia: ['Tanta', 'Mahalla El Kubra', 'Kafr El Zayat', 'Zefta', 'Samanoud', 'Qutour', 'Basyoun'],
-    Monufia: ['Shebin El Kom', 'Menouf', 'Sadat City', 'Ashmoun', 'Quesna', 'Tala', 'Berket El Sab'],
-    Beheira: ['Damanhur', 'Kafr El Dawwar', 'Rashid', 'Edku', 'Abu Hummus', 'Hosh Essa', 'Kom Hamada'],
-    'Kafr El Sheikh': ['Kafr El Sheikh', 'Desouk', 'Biyala', 'Metoubes', 'Fuwwah', 'Baltim', 'Hamoul'],
-    Damietta: ['Damietta', 'New Damietta', 'Ras El Bar', 'Faraskour', 'Kafr Saad', 'El Zarqa'],
-    'Port Said': ['Al Arab', 'Al Dawahy', 'Al Manakh', 'Al Zohour', 'Port Fouad', 'East Port Said'],
-    Ismailia: ['Ismailia', 'Fayed', 'Qantara East', 'Qantara West', 'Abu Suwir', 'Tell El Kebir'],
-    Suez: ['Suez', 'Arbaeen', 'Ataqa', 'Faisal', 'Ganayen'],
-    'North Sinai': ['Arish', 'Bir El Abd', 'Sheikh Zuweid', 'Rafah', 'Nakhl', 'Hasna'],
-    'South Sinai': ['Sharm El Sheikh', 'Dahab', 'Nuweiba', 'Taba', 'Saint Catherine', 'El Tor', 'Ras Sidr'],
-    Faiyum: ['Faiyum', 'Sinnuris', 'Tamiya', 'Ibsheway', 'Youssef El Seddik', 'Etsa'],
-    'Beni Suef': ['Beni Suef', 'New Beni Suef', 'Al Wasta', 'Nasser', 'Beba', 'Fashn', 'Ihnasiya'],
-    Minya: ['Minya', 'New Minya', 'Mallawi', 'Samalut', 'Maghagha', 'Beni Mazar', 'Abu Qurqas'],
-    Asyut: ['Asyut', 'New Asyut', 'Manfalut', 'Abnoub', 'Dairut', 'Qusiya', 'Sahel Selim'],
-    Sohag: ['Sohag', 'Akhmim', 'Girga', 'Tahta', 'Juhayna', 'Maragha', 'Dar El Salam'],
-    Qena: ['Qena', 'Nag Hammadi', 'Qus', 'Dishna', 'Farshout'],
-    Luxor: ['Luxor', 'New Luxor', 'Karnak', 'Armant', 'Esna', 'Qurna'],
-    Aswan: ['Aswan', 'New Aswan', 'Kom Ombo', 'Edfu', 'Abu Simbel', 'Daraw'],
-    'Red Sea': ['Hurghada', 'El Gouna', 'Sahl Hasheesh', 'Makadi Bay', 'Soma Bay', 'Safaga', 'Marsa Alam'],
-    'New Valley': ['Kharga', 'Dakhla', 'Baris', 'Farafra', 'Mut'],
-    Matrouh: ['Marsa Matrouh', 'Alamein', 'North Coast', 'Sidi Barrani', 'Siwa', 'Dabaa']
+    Cairo: ['Nasr City', 'New Cairo', 'Heliopolis', 'Maadi', 'Mokattam', 'Shorouk City', 'New Capital', 'Downtown Cairo', 'Ain Shams', 'Shubra', 'Zamalek', 'Abbasia', 'Helwan', 'Rehab City', 'Madinaty', 'Zeitoun', 'Matareya', 'Garden City', 'Fifth Settlement', 'Sayeda Zeinab', 'Basateen', 'El Marg', 'Badr City', '15 May City', 'Al Azbakeyah', 'Al Amiriyyah', 'Bab al-Shereia', 'Bolaq', 'Bait El Watan', 'Tebin', 'The 3rd District', 'El-Gamaleya', 'Hadayek Helwan', 'Hadayek El-Kobba', 'Helmeyat Alzaytoun', 'Helmeya Al Gadeda', 'El-Khalifa', 'Dar Al Salam', 'El Darrasa', 'Aldarb Alahmar', 'Ramses and Extension', 'Rod Alfarag', 'Roda', 'Zawya al-Hamra', 'Zahraa Al Maadi', 'Sahel', 'El Salam', 'El Sharabeya', 'Sheraton', 'Tura', 'El Daher', 'Abdeen', 'New Administrative Capital', 'Ataba', 'Ezbet el Nakhl', 'New Cairo Andalous', 'First Settlement', 'New Cairo Lotus', 'Kasr El Nile', 'Katameya', 'Almazah', 'Future City', 'Musturad', 'Old Cairo', 'Maasara', 'Mansheya Nasir', 'Mounira Al Gadeda', 'Manyal', 'Mosky', 'Nozha', 'New Nozha', 'New Heliopolis', 'Waily', 'Other'],
+    Alexandria: ['Sidi Bishr', 'Smouha', 'Victoria', 'Miami', 'Gleem', 'Stanley', 'San Stefano', 'Mandara', 'Agami', 'Moharam Bek', 'Roushdy', 'Laurent', 'Montaza', 'Asafra', 'Bahary', 'Mansheya', 'Sidi Gaber', 'Ibrahimia', 'Sporting', 'Bolkly', 'Zizinia', 'Camp Shezar', 'Borg El Arab', 'Dekheila', 'Amreya', 'Kafr Abdo', 'Ras El Tin', 'Wardian', 'Abu Qir', 'Azarita', 'Ambrozo', 'Anfoushi', 'Bab Sharq', 'Bacchus', 'Bahray Anfoshy', 'New Borg El Arab', 'Bakos', 'Elgomrok', 'Gianaclis', 'Alhadra', 'Saba Pasha', 'North Coast', 'Sidi Kerir', 'El Soyof', 'Elshatby', 'Shads', 'Salehia', 'Tosson', 'Dhahria', 'Alattarin', 'Awayed', 'Gheet Alenab', 'Fleming', 'Kabbary', 'Karmooz', 'Cleopatra', 'Koum Al Dikka', 'El Labban', 'Marina', 'Mahta Alraml', 'Al Mamurah', 'Al Mafrouza', 'Al Max', 'Mina El-Basal', 'Naseria', 'Nakheel', 'Nozha', 'Downtown Alexandria', 'Other'],
+    Giza: ['Dokki', 'Mohandessin', 'Haram', 'Faisal', '6th of October', 'Sheikh Zayed', 'Hadayek October', 'Imbaba', 'Agouza', 'Bulaq El Dakrour', 'Giza City', 'Omraniya', 'Warraq', 'Hawamdeya', 'Badrashin', 'Abu Rawash', 'Abu Nomros', 'Ard Ellwaa', 'Atfih', 'Oaseem', 'Al-Bawaiti', 'Baragil', 'Bashtil', 'Bani Salamah', 'Bin Alsarayat', 'Tersa', 'Dahab Island And Coldair', 'Hadayek Alahram', 'Haraneya', 'Dahshur', 'Remaia', 'Sakyet Mekky', 'New Sphinx', 'Saqqara', 'Souk Al Ahad', 'Sahafieen', 'Saf', 'Saft', 'Saft Allaban', 'Azizia', 'Al Ayat', 'West Somid', 'Smart Village', 'Pharaonic Village', 'Kerdasa', 'Kafr Tohormos', 'Kafr Ghati', 'Kit Kat', 'Maryotaya', 'Manshiyet Al Bakari', 'Manshiyet Al Qanater', 'Mansuriyya', 'Moneeb', 'Mit Oqba', 'Nahia', 'Al Wahat Al Baharia', 'Wardan', 'Other'],
+    Qalyubia: ['Banha', 'Shubra El Kheima', 'Obour City', 'Qalyub', 'Khosous', 'Khanka', 'Toukh', 'Qaha', 'Bahtim', 'Zawya El Naggar', 'Shibin Al Qanater', 'New Obour', 'El Qanater El Khayreya', 'Kafr Shukr', 'Mostorod', 'Other'],
+    Dakahlia: ['Mansoura', 'Talkha', 'Mit Ghamr', 'Aga', 'Sherbin', 'Dikirnis', 'Belqas', 'Manzala', 'Akhtab', 'Bani Ubaid', 'Tami Al Amdid', 'Gamaleya', 'Gamasa', 'Sinbellawin', 'El Kurdi', 'Mahalat Damana', 'Mataria', 'New Mansoura', 'Menia El Nasr', 'Meet Salsil', 'Nabroh', 'Other'],
+    Sharqia: ['Zagazig', '10th of Ramadan', 'Belbeis', 'Minya El Qamh', 'Abu Hammad', 'Faqous', 'Hehia', 'Al Ibrahimiyah', 'Abu Kabir', 'Awlad Saqr', 'Husseiniya', 'Deirb Negm', 'El Salihia El Gedida', 'San Alhajar Alqablia', 'El Qurain', 'Qenaiat', 'Kafr Saqr', 'Mashtoul El Souq', 'Manshayat Abu Omar', 'Other'],
+    Gharbia: ['Tanta', 'Mahalla El Kubra', 'Kafr El Zayat', 'Zefta', 'Samanoud', 'Qutour', 'Basyoun', 'Santa', 'Other'],
+    Monufia: ['Shebin El Kom', 'Menouf', 'Sadat City', 'Ashmoun', 'Quesna', 'Tala', 'Berket El Sab', 'Al Bagor', 'Sars El-Layan', 'Al Shohada', 'Mit El Ezz', 'Other'],
+    Beheira: ['Damanhur', 'Kafr El Dawwar', 'Rashid', 'Edku', 'Abu Hummus', 'Hosh Essa', 'Kom Hamada', 'Abu El Matamir', 'Itai Baroud', 'Badr', 'Delengat', 'Rahmaniyah', 'Shubrakhit', 'Mahmoudiyah', 'Alnoubareya', 'New Nubaria', 'Wadi Natrun', 'Other'],
+    'Kafr El Sheikh': ['Kafr El Sheikh', 'Desouk', 'Biyala', 'Metoubes', 'Fuwwah', 'Baltim', 'Hamoul', 'Burg Al Burullus', 'Brolos', 'Riyadh', 'Sidi Salm', 'Sidi Ghazi', 'Qellen', 'Masief Baltim', 'Kafr El Sheikh Downtown', 'Other'],
+    Damietta: ['Damietta', 'New Damietta', 'Ras El Bar', 'Faraskour', 'Kafr Saad', 'El Zarqa', 'Alruwda', 'Alsaru', 'Azbet Al Burg', 'Kafr El-Batikh', 'Meet Abou Ghalib', 'Other'],
+    'Port Said': ['Al Arab', 'Al Dawahy', 'Al Manakh', 'Al Zohour', 'Port Fouad', 'East Port Said', 'Ganoub District', 'East District', 'Other'],
+    Ismailia: ['Ismailia', 'Fayed', 'Qantara East', 'Qantara West', 'Abu Suwir', 'Tell El Kebir', 'Qassaseen', 'Kasasien El Gedida', 'Nefesha', 'Other'],
+    Suez: ['Suez', 'Arbaeen', 'Ataqa', 'Faisal', 'Ganayen', 'Galala City', 'Ain Sokhna', 'Other'],
+    'North Sinai': ['Arish', 'Bir El Abd', 'Sheikh Zuweid', 'Rafah', 'Nakhl', 'Hasna', 'Other'],
+    'South Sinai': ['Sharm El Sheikh', 'Dahab', 'Nuweiba', 'Taba', 'Saint Catherine', 'El Tor', 'Ras Sidr', 'Abu Redis', 'Abu Zenaima', 'Tor Sinai', 'Other'],
+    Faiyum: ['Faiyum', 'Sinnuris', 'Tamiya', 'Ibsheway', 'Youssef El Seddik', 'Etsa', 'Hadqa', 'Fayoum El Gedida', 'Other'],
+    'Beni Suef': ['Beni Suef', 'New Beni Suef', 'Al Wasta', 'Nasser', 'Beba', 'Fashn', 'Ihnasiya', 'Somasta', 'Other'],
+    Minya: ['Minya', 'New Minya', 'Mallawi', 'Samalut', 'Maghagha', 'Beni Mazar', 'Abu Qurqas', 'Deir Mawas', 'El Adwa', 'Mattay', 'Other'],
+    Asyut: ['Asyut', 'New Asyut', 'Manfalut', 'Abnoub', 'Dairut', 'Qusiya', 'Sahel Selim', 'Abu Tig', 'El Badari', 'Sidfa', 'El Ghanaim', 'Fateh', 'Nasser City (West Asyut)', 'Other'],
+    Sohag: ['Sohag', 'Akhmim', 'Girga', 'Tahta', 'Juhayna', 'Maragha', 'Dar El Salam', 'Akhmim El Gedida', 'Albalina', 'Jahina Al Gharbia', 'Saqilatuh', 'Sohag El Gedida', 'Tama', 'Alasirat', 'Alkawthar', 'Almunshaa', 'Other'],
+    Qena: ['Qena', 'Nag Hammadi', 'Qus', 'Dishna', 'Farshout', 'Abu Tesht', 'Shna', 'Qaft', 'New Qena', 'Naqada', 'Alwaqf', 'Other'],
+    Luxor: ['Luxor', 'New Luxor', 'Karnak', 'Armant', 'Esna', 'Qurna', 'Al Bayadieh', 'Al Ziynia', 'El Tod', 'New Tiba', 'Other'],
+    Aswan: ['Aswan', 'New Aswan', 'Kom Ombo', 'Edfu', 'Abu Simbel', 'Daraw', 'Abou Al Reish', 'Al Basilia', 'Al-Radisiyah', 'Al Sibaeia', 'Sahara', 'Kalabsha', 'Nasr Al Nuba', 'Other'],
+    'Red Sea': ['Hurghada', 'El Gouna', 'Sahl Hasheesh', 'Makadi Bay', 'Soma Bay', 'Safaga', 'Marsa Alam', 'Halaib', 'Aldahar', 'Ras Ghareb', 'Shalatin', 'El Quseir', 'Other'],
+    'New Valley': ['Kharga', 'Dakhla', 'Baris', 'Farafra', 'Mut', 'Balat', 'Other'],
+    Matrouh: ['Marsa Matrouh', 'Alamein', 'North Coast', 'Sidi Barrani', 'Siwa', 'Dabaa', 'Barany', 'El Hamam', 'Salloum', 'New Alamein', 'Marina El Alamein', 'Al-Nagila', 'Other']
   };
   const dzAreaNamesAr = {
-    'Nasr City': 'مدينة نصر', 'New Cairo': 'القاهرة الجديدة', Heliopolis: 'مصر الجديدة', Maadi: 'المعادي', Mokattam: 'المقطم',
-    'Sidi Bishr': 'سيدي بشر', Smouha: 'سموحة', Victoria: 'فيكتوريا', Miami: 'ميامي', Gleem: 'جليم', Stanley: 'ستانلي', 'San Stefano': 'سان ستيفانو', Mandara: 'المندرة', Agami: 'العجمي', 'Moharam Bek': 'محرم بك', Roushdy: 'رشدي', Laurent: 'لوران',
-    Dokki: 'الدقي', Mohandessin: 'المهندسين', Haram: 'الهرم', Faisal: 'فيصل', Imbaba: 'إمبابة', Agouza: 'العجوزة',
-    Banha: 'بنها', 'Shubra El Kheima': 'شبرا الخيمة', 'Obour City': 'مدينة العبور', Qalyub: 'قليوب', Mansoura: 'المنصورة', Talkha: 'طلخا',
-    Zagazig: 'الزقازيق', Tanta: 'طنطا', 'Mahalla El Kubra': 'المحلة الكبرى', 'Shebin El Kom': 'شبين الكوم', Menouf: 'منوف',
-    Damanhur: 'دمنهور', 'Kafr El Dawwar': 'كفر الدوار', Damietta: 'دمياط', 'New Damietta': 'دمياط الجديدة', 'Ras El Bar': 'رأس البر',
-    'Port Fouad': 'بورفؤاد', Ismailia: 'الإسماعيلية', Suez: 'السويس', Arish: 'العريش', 'Sharm El Sheikh': 'شرم الشيخ', Dahab: 'دهب',
-    Faiyum: 'الفيوم', 'Beni Suef': 'بني سويف', Minya: 'المنيا', Asyut: 'أسيوط', Sohag: 'سوهاج', Qena: 'قنا', Luxor: 'الأقصر', Aswan: 'أسوان',
-    Hurghada: 'الغردقة', 'Marsa Matrouh': 'مرسى مطروح', Siwa: 'سيوة'
+    'Nasr City': 'مدينة نصر', 'New Cairo': 'القاهرة الجديدة', 'Heliopolis': 'مصر الجديدة', 'Maadi': 'المعادي', 'Mokattam': 'المقطم',
+    'Shorouk City': 'مدينة الشروق', 'New Capital': 'العاصمة الإدارية', 'Downtown Cairo': 'وسط البلد', 'Ain Shams': 'عين شمس', 'Shubra': 'شبرا',
+    'Zamalek': 'الزمالك', 'Abbasia': 'العباسية', 'Helwan': 'حلوان', 'Rehab City': 'الرحاب', 'Madinaty': 'مدينتي',
+    'Zeitoun': 'الزيتون', 'Matareya': 'المطرية', 'Garden City': 'جاردن سيتي', 'Fifth Settlement': 'التجمع الخامس', 'Sayeda Zeinab': 'السيدة زينب',
+    'Basateen': 'البساتين', 'El Marg': 'المرج', 'Badr City': 'مدينة بدر', '15 May City': '15 مايو', 'Al Azbakeyah': 'الأزبكية',
+    'Al Amiriyyah': 'الأميرية', 'Bab al-Shereia': 'باب الشعرية', 'Bolaq': 'بولاق', 'Bait El Watan': 'بيت الوطن', 'Tebin': 'التبين',
+    'The 3rd District': 'التجمع الثالث', 'El-Gamaleya': 'الجمالية', 'Hadayek Helwan': 'حدائق حلوان', 'Hadayek El-Kobba': 'حدائق القبة', 'Helmeyat Alzaytoun': 'الحلمية',
+    'Helmeya Al Gadeda': 'الحلمية الجديدة', 'El-Khalifa': 'الخليفة', 'Dar Al Salam': 'دار السلام', 'El Darrasa': 'الدراسة', 'Aldarb Alahmar': 'الدرب الأحمر',
+    'Ramses and Extension': 'رمسيس و امتداد رمسيس', 'Rod Alfarag': 'روض الفرج', 'Roda': 'الروضة', 'Zawya al-Hamra': 'الزاوية الحمراء', 'Zahraa Al Maadi': 'زهراء المعادى',
+    'Sahel': 'الساحل', 'El Salam': 'السلام', 'El Sharabeya': 'الشرابية', 'Sheraton': 'شيراتون', 'Tura': 'طره',
+    'El Daher': 'الظاهر', 'Abdeen': 'عابدين', 'New Administrative Capital': 'العاصمة الإدارية الجديدة', 'Ataba': 'العتبة', 'Ezbet el Nakhl': 'عزبة النخل',
+    'New Cairo Andalous': 'القاهرة الجديدة - الأندلس', 'First Settlement': 'القاهرة الجديدة - التجمع الأول', 'New Cairo Lotus': 'القاهرة الجديدة - لوتس', 'Kasr El Nile': 'قصر النيل', 'Katameya': 'القطامية',
+    'Almazah': 'الماظة', 'Future City': 'مدينة المستقبل', 'Musturad': 'مسطرد', 'Old Cairo': 'مصر القديمة', 'Maasara': 'المعصرة',
+    'Mansheya Nasir': 'منشية ناصر', 'Mounira Al Gadeda': 'المنيرة الجديدة', 'Manyal': 'المنيل', 'Mosky': 'الموسكي', 'Nozha': 'النزهة',
+    'New Nozha': 'النزهة الجديدة', 'New Heliopolis': 'هليوبوليس الجديدة', 'Waily': 'الوايلي', 'Other': 'منطقة أخرى', 'Sidi Bishr': 'سيدي بشر',
+    'Smouha': 'سموحة', 'Victoria': 'فيكتوريا', 'Miami': 'ميامي', 'Gleem': 'جليم', 'Stanley': 'ستانلي',
+    'San Stefano': 'سان ستيفانو', 'Mandara': 'المندرة', 'Agami': 'العجمي', 'Moharam Bek': 'محرم بك', 'Roushdy': 'رشدي',
+    'Laurent': 'لوران', 'Montaza': 'المنتزه', 'Asafra': 'العصافرة', 'Bahary': 'بحري', 'Mansheya': 'المنشية',
+    'Sidi Gaber': 'سيدي جابر', 'Ibrahimia': 'الإبراهيمية', 'Sporting': 'سبورتنج', 'Bolkly': 'بولكلي', 'Zizinia': 'زيزينيا',
+    'Camp Shezar': 'كامب شيزار', 'Borg El Arab': 'برج العرب', 'Dekheila': 'الدخيلة', 'Amreya': 'العامرية', 'Kafr Abdo': 'كفر عبده',
+    'Ras El Tin': 'رأس التين', 'Wardian': 'الورديان', 'Abu Qir': 'أبو قير', 'Azarita': 'الأزاريطة', 'Ambrozo': 'أمبروزو',
+    'Anfoushi': 'الأنفوشي', 'Bab Sharq': 'باب شرق', 'Bacchus': 'باكوس', 'Bahray Anfoshy': 'بحرى والأنفوشى', 'New Borg El Arab': 'برج العرب الجديدة',
+    'Bakos': 'بكوس', 'Elgomrok': 'الجمرك', 'Gianaclis': 'جناكليس', 'Alhadra': 'الحضرة', 'Saba Pasha': 'سابا باشا',
+    'North Coast': 'الساحل الشمالي', 'Sidi Kerir': 'سيدي كرير', 'El Soyof': 'السيوف', 'Elshatby': 'الشاطبي', 'Shads': 'شدس',
+    'Salehia': 'الصالحية', 'Tosson': 'طوسون', 'Dhahria': 'الظاهرية', 'Alattarin': 'العطارين', 'Awayed': 'العوايد',
+    'Gheet Alenab': 'غيط العنب', 'Fleming': 'فلمينج', 'Kabbary': 'القباري', 'Karmooz': 'كرموز', 'Cleopatra': 'كليوباترا',
+    'Koum Al Dikka': 'كوم الدكة', 'El Labban': 'اللبان', 'Marina': 'مارينا', 'Mahta Alraml': 'محطة الرمل', 'Al Mamurah': 'المعمورة',
+    'Al Mafrouza': 'المفروزة', 'Al Max': 'المكس', 'Mina El-Basal': 'مينا البصل', 'Naseria': 'الناصرية', 'Nakheel': 'النخيل',
+    'Downtown Alexandria': 'وسط الإسكندرية', 'Dokki': 'الدقي', 'Mohandessin': 'المهندسين', 'Haram': 'الهرم', 'Faisal': 'فيصل',
+    '6th of October': 'السادس من أكتوبر', 'Sheikh Zayed': 'الشيخ زايد', 'Hadayek October': 'حدائق أكتوبر', 'Imbaba': 'إمبابة', 'Agouza': 'العجوزة',
+    'Bulaq El Dakrour': 'بولاق الدكرور', 'Giza City': 'الجيزة', 'Omraniya': 'العمرانية', 'Warraq': 'الوراق', 'Hawamdeya': 'الحوامدية',
+    'Badrashin': 'البدرشين', 'Abu Rawash': 'أبو رواش', 'Abu Nomros': 'أبو النمرس', 'Ard Ellwaa': 'أرض اللواء', 'Atfih': 'أطفيح',
+    'Oaseem': 'أوسيم', 'Al-Bawaiti': 'الباويطي', 'Baragil': 'البراجيل', 'Bashtil': 'بشتيل', 'Bani Salamah': 'بني سلامة',
+    'Bin Alsarayat': 'بين السرايات', 'Tersa': 'ترسا', 'Dahab Island And Coldair': 'جزيرة الدهب وكولدير', 'Hadayek Alahram': 'حدائق الأهرام', 'Haraneya': 'الحرانية',
+    'Dahshur': 'دهشور', 'Remaia': 'الرماية', 'Sakyet Mekky': 'ساقية مكى', 'New Sphinx': 'سفنكس الجديدة', 'Saqqara': 'سقارة',
+    'Souk Al Ahad': 'سوق الأحد', 'Sahafieen': 'الصحفيين', 'Saf': 'الصف', 'Saft': 'صفط', 'Saft Allaban': 'صفط اللبن',
+    'Azizia': 'العزيزية', 'Al Ayat': 'العياط', 'West Somid': 'غرب سوميد', 'Smart Village': 'القرية الذكية', 'Pharaonic Village': 'القرية الفرعونية',
+    'Kerdasa': 'كرداسة', 'Kafr Tohormos': 'كفر طهرمس', 'Kafr Ghati': 'كفر غطاطي', 'Kit Kat': 'الكيت كات', 'Maryotaya': 'مريوطية',
+    'Manshiyet Al Bakari': 'منشأة البكاري', 'Manshiyet Al Qanater': 'منشأة القناطر', 'Mansuriyya': 'المنصورية', 'Moneeb': 'المنيب', 'Mit Oqba': 'ميت عقبة',
+    'Nahia': 'ناهيا', 'Al Wahat Al Baharia': 'الواحات البحرية', 'Wardan': 'وردان', 'Banha': 'بنها', 'Shubra El Kheima': 'شبرا الخيمة',
+    'Obour City': 'مدينة العبور', 'Qalyub': 'قليوب', 'Khosous': 'الخصوص', 'Khanka': 'الخانكة', 'Toukh': 'طوخ',
+    'Qaha': 'قها', 'Bahtim': 'بهتيم', 'Zawya El Naggar': 'زاوية النجار', 'Shibin Al Qanater': 'شبين القناطر', 'New Obour': 'العبور الجديدة',
+    'El Qanater El Khayreya': 'القناطر الخيرية', 'Kafr Shukr': 'كفر شكر', 'Mostorod': 'مسطرد', 'Mansoura': 'المنصورة', 'Talkha': 'طلخا',
+    'Mit Ghamr': 'ميت غمر', 'Aga': 'أجا', 'Sherbin': 'شربين', 'Dikirnis': 'دكرنس', 'Belqas': 'بلقاس',
+    'Manzala': 'المنزلة', 'Akhtab': 'أخطاب', 'Bani Ubaid': 'بني عبيد', 'Tami Al Amdid': 'تمي الأمديد', 'Gamaleya': 'الجمالية',
+    'Gamasa': 'جمصة', 'Sinbellawin': 'السنبلاوين', 'El Kurdi': 'الكردي', 'Mahalat Damana': 'محلة دمنة', 'Mataria': 'المطرية',
+    'New Mansoura': 'المنصورة الجديدة', 'Menia El Nasr': 'منية النصر', 'Meet Salsil': 'ميت سلسيل', 'Nabroh': 'نبروه', 'Zagazig': 'الزقازيق',
+    '10th of Ramadan': 'العاشر من رمضان', 'Belbeis': 'بلبيس', 'Minya El Qamh': 'منيا القمح', 'Abu Hammad': 'أبو حماد', 'Faqous': 'فاقوس',
+    'Hehia': 'ههيا', 'Al Ibrahimiyah': 'الإبراهيمية', 'Abu Kabir': 'أبو كبير', 'Awlad Saqr': 'أولاد صقر', 'Husseiniya': 'الحسينية',
+    'Deirb Negm': 'ديرب نجم', 'El Salihia El Gedida': 'الصالحية الجديدة', 'San Alhajar Alqablia': 'صان الحجر القبلية', 'El Qurain': 'القرين', 'Qenaiat': 'القنايات',
+    'Kafr Saqr': 'كفر صقر', 'Mashtoul El Souq': 'مشتول السوق', 'Manshayat Abu Omar': 'منشأة أبو عمر', 'Tanta': 'طنطا', 'Mahalla El Kubra': 'المحلة الكبرى',
+    'Kafr El Zayat': 'كفر الزيات', 'Zefta': 'زفتى', 'Samanoud': 'سمنود', 'Qutour': 'قطور', 'Basyoun': 'بسيون',
+    'Santa': 'السنطة', 'Shebin El Kom': 'شبين الكوم', 'Menouf': 'منوف', 'Sadat City': 'مدينة السادات', 'Ashmoun': 'أشمون',
+    'Quesna': 'قويسنا', 'Tala': 'تلا', 'Berket El Sab': 'بركة السبع', 'Al Bagor': 'الباجور', 'Sars El-Layan': 'سرس الليان',
+    'Al Shohada': 'الشهداء', 'Mit El Ezz': 'ميت العز', 'Damanhur': 'دمنهور', 'Kafr El Dawwar': 'كفر الدوار', 'Rashid': 'رشيد',
+    'Edku': 'إدكو', 'Abu Hummus': 'أبو حمص', 'Hosh Essa': 'حوش عيسى', 'Kom Hamada': 'كوم حمادة', 'Abu El Matamir': 'أبو المطامير',
+    'Itai Baroud': 'إيتاي البارود', 'Badr': 'بدر', 'Delengat': 'الدلنجات', 'Rahmaniyah': 'الرحمانية', 'Shubrakhit': 'شبراخيت',
+    'Mahmoudiyah': 'المحمودية', 'Alnoubareya': 'النوبارية', 'New Nubaria': 'النوبارية الجديدة', 'Wadi Natrun': 'وادي النطرون', 'Kafr El Sheikh': 'كفر الشيخ',
+    'Desouk': 'دسوق', 'Biyala': 'بيلا', 'Metoubes': 'مطوبس', 'Fuwwah': 'فوه', 'Baltim': 'بلطيم',
+    'Hamoul': 'الحامول', 'Burg Al Burullus': 'برج البرلس', 'Brolos': 'البرلس', 'Riyadh': 'الرياض', 'Sidi Salm': 'سيدي سالم',
+    'Sidi Ghazi': 'سيدي غازي', 'Qellen': 'قلين', 'Masief Baltim': 'مصيف بلطيم', 'Kafr El Sheikh Downtown': 'وسط البلد كفر الشيخ', 'Damietta': 'دمياط',
+    'New Damietta': 'دمياط الجديدة', 'Ras El Bar': 'رأس البر', 'Faraskour': 'فارسكور', 'Kafr Saad': 'كفر سعد', 'El Zarqa': 'الزرقا',
+    'Alruwda': 'الروضة', 'Alsaru': 'السرو', 'Azbet Al Burg': 'عزبة البرج', 'Kafr El-Batikh': 'كفر البطيخ', 'Meet Abou Ghalib': 'ميت أبو غالب',
+    'Al Arab': 'حي العرب', 'Al Dawahy': 'حي الضواحي', 'Al Manakh': 'حي المناخ', 'Al Zohour': 'حي الزهور', 'Port Fouad': 'بورفؤاد',
+    'East Port Said': 'شرق بورسعيد', 'Ganoub District': 'حي الجنوب', 'East District': 'حي الشرق', 'Ismailia': 'الإسماعيلية', 'Fayed': 'فايد',
+    'Qantara East': 'القنطرة شرق', 'Qantara West': 'القنطرة غرب', 'Abu Suwir': 'أبو صوير', 'Tell El Kebir': 'التل الكبير', 'Qassaseen': 'القصاصين',
+    'Kasasien El Gedida': 'القصاصين الجديدة', 'Nefesha': 'نفيشة', 'Suez': 'السويس', 'Arbaeen': 'الأربعين', 'Ataqa': 'عتاقة',
+    'Ganayen': 'الجناين', 'Galala City': 'مدينة الجلالة', 'Ain Sokhna': 'العين السخنة', 'Arish': 'العريش', 'Bir El Abd': 'بئر العبد',
+    'Sheikh Zuweid': 'الشيخ زويد', 'Rafah': 'رفح', 'Nakhl': 'نخل', 'Hasna': 'الحسنة', 'Sharm El Sheikh': 'شرم الشيخ',
+    'Dahab': 'دهب', 'Nuweiba': 'نويبع', 'Taba': 'طابا', 'Saint Catherine': 'سانت كاترين', 'El Tor': 'الطور',
+    'Ras Sidr': 'رأس سدر', 'Abu Redis': 'أبو رديس', 'Abu Zenaima': 'أبو زنيمة', 'Tor Sinai': 'طور سيناء', 'Faiyum': 'الفيوم',
+    'Sinnuris': 'سنورس', 'Tamiya': 'طامية', 'Ibsheway': 'إبشواي', 'Youssef El Seddik': 'يوسف الصديق', 'Etsa': 'إطسا',
+    'Hadqa': 'الحادقة', 'Fayoum El Gedida': 'الفيوم الجديدة', 'Beni Suef': 'بني سويف', 'New Beni Suef': 'بني سويف الجديدة', 'Al Wasta': 'الواسطى',
+    'Nasser': 'ناصر', 'Beba': 'ببا', 'Fashn': 'الفشن', 'Ihnasiya': 'إهناسيا', 'Somasta': 'سمسطا',
+    'Minya': 'المنيا', 'New Minya': 'المنيا الجديدة', 'Mallawi': 'ملوي', 'Samalut': 'سمالوط', 'Maghagha': 'مغاغة',
+    'Beni Mazar': 'بني مزار', 'Abu Qurqas': 'أبو قرقاص', 'Deir Mawas': 'دير مواس', 'El Adwa': 'العدوة', 'Mattay': 'مطاي',
+    'Asyut': 'أسيوط', 'New Asyut': 'أسيوط الجديدة', 'Manfalut': 'منفلوط', 'Abnoub': 'أبنوب', 'Dairut': 'ديروط',
+    'Qusiya': 'القوصية', 'Sahel Selim': 'ساحل سليم', 'Abu Tig': 'أبو تيج', 'El Badari': 'البداري', 'Sidfa': 'صدفا',
+    'El Ghanaim': 'الغنايم', 'Fateh': 'الفتح', 'Nasser City (West Asyut)': 'مدينة ناصر (غرب أسيوط)', 'Sohag': 'سوهاج', 'Akhmim': 'أخميم',
+    'Girga': 'جرجا', 'Tahta': 'طهطا', 'Juhayna': 'جهينة', 'Maragha': 'المراغة', 'Dar El Salam': 'دار السلام',
+    'Akhmim El Gedida': 'أخميم الجديدة', 'Albalina': 'البلينا', 'Jahina Al Gharbia': 'جهينة الغربية', 'Saqilatuh': 'ساقلته', 'Sohag El Gedida': 'سوهاج الجديدة',
+    'Tama': 'طما', 'Alasirat': 'العسيرات', 'Alkawthar': 'الكوثر', 'Almunshaa': 'المنشأة', 'Qena': 'قنا',
+    'Nag Hammadi': 'نجع حمادي', 'Qus': 'قوص', 'Dishna': 'دشنا', 'Farshout': 'فرشوط', 'Abu Tesht': 'أبو تشت',
+    'Shna': 'شنا', 'Qaft': 'قفط', 'New Qena': 'قنا الجديدة', 'Naqada': 'نقادة', 'Alwaqf': 'الوقف',
+    'Luxor': 'الأقصر', 'New Luxor': 'الأقصر الجديدة', 'Karnak': 'الكرنك', 'Armant': 'أرمنت', 'Esna': 'إسنا',
+    'Qurna': 'القرنة', 'Al Bayadieh': 'البياضية', 'Al Ziynia': 'الزينية', 'El Tod': 'الطود', 'New Tiba': 'طيبة الجديدة',
+    'Aswan': 'أسوان', 'New Aswan': 'أسوان الجديدة', 'Kom Ombo': 'كوم أمبو', 'Edfu': 'إدفو', 'Abu Simbel': 'أبو سمبل',
+    'Daraw': 'دراو', 'Abou Al Reish': 'أبو الريش', 'Al Basilia': 'البصيلية', 'Al-Radisiyah': 'الرديسية', 'Al Sibaeia': 'السباعية',
+    'Sahara': 'صحارى', 'Kalabsha': 'كلابشة', 'Nasr Al Nuba': 'نصر النوبة', 'Hurghada': 'الغردقة', 'El Gouna': 'الجونة',
+    'Sahl Hasheesh': 'سهل حشيش', 'Makadi Bay': 'مكادي باي', 'Soma Bay': 'سوما باي', 'Safaga': 'سفاجا', 'Marsa Alam': 'مرسى علم',
+    'Halaib': 'حلايب', 'Aldahar': 'الدهار', 'Ras Ghareb': 'رأس غارب', 'Shalatin': 'الشلاتين', 'El Quseir': 'القصير',
+    'Kharga': 'الخارجة', 'Dakhla': 'الداخلة', 'Baris': 'باريس', 'Farafra': 'الفرافرة', 'Mut': 'موط',
+    'Balat': 'بلاط', 'Marsa Matrouh': 'مرسى مطروح', 'Alamein': 'العلمين', 'Sidi Barrani': 'سيدي براني', 'Siwa': 'سيوة',
+    'Dabaa': 'الضبعة', 'Barany': 'براني', 'El Hamam': 'الحمام', 'Salloum': 'السلوم', 'New Alamein': 'العلمين الجديدة',
+    'Marina El Alamein': 'مارينا العلمين', 'Al-Nagila': 'النجيلة'
   };
   const dzAreaLabel = value => dzLang === 'ar' ? (dzAreaNamesAr[value] || value) : value;
+  window.dzAreaLabel = dzAreaLabel;
   const dzAreaSelect = document.getElementById('custArea');
   const dzGovernorateSelect = document.getElementById('custGovernorate');
   const dzAreaEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function dzRefreshAreas() {
     const selectedGovernorate = dzGovernorateSelect.options[dzGovernorateSelect.selectedIndex];
-    const gov = selectedGovernorate ? String(dzOrig.get(selectedGovernorate.firstChild) || selectedGovernorate.value).trim() : '';
+    const gov = selectedGovernorate && dzGovernorateSelect.selectedIndex > 0 ? String(dzOrig.get(selectedGovernorate.firstChild) || selectedGovernorate.value).trim() : '';
     const areas = dzAreasByGovernorate[gov] || [];
     const selected = dzAreaSelect.value;
     dzAreaSelect.innerHTML = '<option value="">' + (gov ? (dzLang === 'ar' ? 'اختر المنطقة أو الحي...' : 'Select area / district...') : (dzLang === 'ar' ? 'اختر المحافظة أولًا...' : 'Select governorate first...')) + '</option>' + areas.map(area => '<option value="' + dzAreaEsc(area) + '">' + dzAreaEsc(dzAreaLabel(area)) + '</option>').join('');
@@ -2679,7 +2766,8 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     const search = sheet.querySelector('.dz-sheet-search'), list = sheet.querySelector('.dz-sheet-list');
     const sync = () => {
       const option = sel.options[sel.selectedIndex];
-      btn.firstChild.textContent = option ? (option.value ? dzAreaLabel(option.value) : option.text) : '';
+      const ph = sel.disabled ? (dzLang === 'ar' ? 'اختر المحافظة أولًا...' : 'Select governorate first...') : (dzLang === 'ar' ? 'اختر المنطقة أو الحي...' : 'Select area / district...');
+      btn.firstChild.textContent = option && option.value ? dzAreaLabel(option.value) : ph;
       btn.classList.toggle('has-value', sel.value !== '');
       btn.disabled = sel.disabled;
       btn.setAttribute('aria-disabled', String(sel.disabled));
@@ -2877,7 +2965,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
       dzInvoiceOrderCode = String(j.code || ('DZ' + String(j.number).padStart(6, '0')));
       const token = String(j.receipt_token || '');
       dzInvoiceReceiptUrl = /^[0-9a-f]{64}$/i.test(token) ? new URL('/receipt/' + encodeURIComponent(token), location.origin).href : '';
-      set('invNo', '#' + dzInvoiceOrderCode); const now = new Date(), loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB'; set('invDate', now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })); set('invName', val('custName')); set('invGov', val('custGovernorate')); set('invArea', val('custArea')); set('invBuildingNumber', val('custBuildingNumber') || '—'); set('invPhone', val('custPhone')); set('invPhone2', val('custPhone2') || '—');
+      set('invNo', '#' + dzInvoiceOrderCode); const now = new Date(), loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB'; set('invDate', now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })); set('invName', val('custName')); set('invGov', val('custGovernorate')); set('invArea', window.dzAreaLabel ? window.dzAreaLabel(val('custArea')) : val('custArea')); set('invBuildingNumber', val('custBuildingNumber') || '—'); set('invPhone', val('custPhone')); set('invPhone2', val('custPhone2') || '—');
       document.getElementById('invItems').innerHTML = j.items.map((it, n) => '<div class="invoice-item"><span class="invoice-item-name">' + dzEsc(it.name) + (it.variant ? ' (' + dzEsc((ar && dzCart[n] && dzCart[n].vl && dzCart[n].vl[1]) || it.variant) + ')' : '') + (it.qty > 1 ? ' × ' + it.qty : '') + '</span><span class="invoice-item-price">$' + dzFmt(it.price * it.qty) + '</span></div>').join('');
       set('invTotal', '$' + dzFmt(j.total)); set('invShip', j.shipping ? '$' + dzFmt(j.shipping) : 'Free');
       document.getElementById('waOrder').href = 'https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(dzInvoiceShareText(ar));
