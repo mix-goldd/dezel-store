@@ -1662,6 +1662,8 @@
       <div class="invoice-divider"></div>
       <div class="invoice-label">Order Number</div>
       <div class="invoice-value" id="invNo">—</div>
+      <div class="invoice-label">Receipt Confirmation Code</div>
+      <div class="invoice-value" id="invReceiptCode">—</div>
       <div class="invoice-label">Date</div>
       <div class="invoice-value" id="invDate">—</div>
       <div class="invoice-label">Customer Name</div>
@@ -2945,8 +2947,8 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     const name = (document.getElementById('invName').textContent || '').trim();
     const code = dzInvoiceOrderCode || (document.getElementById('invNo').textContent || '').replace(/^#/, '').trim();
     const link = dzInvoiceReceiptUrl;
-    if (ar) return ['اسم العميل: ' + name, 'رقم الطلب: #' + code, link ? 'رابط تأكيد الاستلام: ' + link : '', link ? 'احتفظ بالرابط، وأدخل رمز شركة الشحن فيه بعد استلامه لتأكيد الاستلام.' : ''].filter(Boolean).join('\n');
-    return ['Customer name: ' + name, 'Order number: #' + code, link ? 'Secure receipt confirmation: ' + link : '', link ? 'Keep this link and enter the carrier code after you receive it to confirm delivery.' : ''].filter(Boolean).join('\n');
+    if (ar) return ['اسم العميل: ' + name, 'رقم الطلب: #' + code, 'رمز تأكيد الاستلام: ' + code, link ? 'رابط تأكيد الاستلام: ' + link : '', link ? 'احتفظ بالرابط واستخدم رمز تأكيد الاستلام عند استلام الطلب.' : ''].filter(Boolean).join('\n');
+    return ['Customer name: ' + name, 'Order number: #' + code, 'Receipt confirmation code: ' + code, link ? 'Secure receipt confirmation: ' + link : '', link ? 'Keep this link and use the receipt confirmation code when the order arrives.' : ''].filter(Boolean).join('\n');
   }
   async function dzPlaceOrder() {
     const err = document.getElementById('errOrder'), btn = document.querySelector('.btn-generate'), ar = dzLang === 'ar';
@@ -2965,7 +2967,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
       dzInvoiceOrderCode = String(j.code || ('DZ' + String(j.number).padStart(6, '0')));
       const token = String(j.receipt_token || '');
       dzInvoiceReceiptUrl = /^[0-9a-f]{64}$/i.test(token) ? new URL('/receipt/' + encodeURIComponent(token), location.origin).href : '';
-      set('invNo', '#' + dzInvoiceOrderCode); const now = new Date(), loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB'; set('invDate', now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })); set('invName', val('custName')); set('invGov', val('custGovernorate')); set('invArea', window.dzAreaLabel ? window.dzAreaLabel(val('custArea')) : val('custArea')); set('invBuildingNumber', val('custBuildingNumber') || '—'); set('invPhone', val('custPhone')); set('invPhone2', val('custPhone2') || '—');
+      set('invNo', '#' + dzInvoiceOrderCode); set('invReceiptCode', dzInvoiceOrderCode); const now = new Date(), loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB'; set('invDate', now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })); set('invName', val('custName')); set('invGov', val('custGovernorate')); set('invArea', window.dzAreaLabel ? window.dzAreaLabel(val('custArea')) : val('custArea')); set('invBuildingNumber', val('custBuildingNumber') || '—'); set('invPhone', val('custPhone')); set('invPhone2', val('custPhone2') || '—');
       document.getElementById('invItems').innerHTML = j.items.map((it, n) => '<div class="invoice-item"><span class="invoice-item-name">' + dzEsc(it.name) + (it.variant ? ' (' + dzEsc((ar && dzCart[n] && dzCart[n].vl && dzCart[n].vl[1]) || it.variant) + ')' : '') + (it.qty > 1 ? ' × ' + it.qty : '') + '</span><span class="invoice-item-price">$' + dzFmt(it.price * it.qty) + '</span></div>').join('');
       set('invTotal', '$' + dzFmt(j.total)); set('invShip', j.shipping ? '$' + dzFmt(j.shipping) : 'Free');
       document.getElementById('waOrder').href = 'https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(dzInvoiceShareText(ar));

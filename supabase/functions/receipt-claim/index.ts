@@ -110,9 +110,11 @@ Deno.serve(async (req: Request) => {
       if (!orderId || !isOrderId(String(orderId))) return json({ ok: false, status: 'invalid' }, 400);
 
       const codeMac = await receiptCodeMac(String(orderId), code);
+      const codeHash = await sha256(code);
       const { data, error } = await admin.rpc('receipt_claim_redeem', {
         p_token_hash: tokenHash,
         p_code_mac: codeMac,
+        p_code_hash: codeHash,
       });
       if (error) {
         console.error('Receipt redemption database failure:', error.message);
