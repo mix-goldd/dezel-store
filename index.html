@@ -2942,13 +2942,14 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     if (q === 0) dzCart.splice(dzCart.indexOf(it), 1); else it.qty = Math.max(1, Math.min(it.max || 20, it.qty + q));
     dzSaveCart(); dzRenderCart();
   });
-  let dzInvoiceOrderCode = '', dzInvoiceReceiptUrl = '';
+  let dzInvoiceOrderCode = '', dzInvoiceReceiptCode = '', dzInvoiceReceiptUrl = '';
   function dzInvoiceShareText(ar) {
     const name = (document.getElementById('invName').textContent || '').trim();
-    const code = dzInvoiceOrderCode || (document.getElementById('invNo').textContent || '').replace(/^#/, '').trim();
+    const orderCode = dzInvoiceOrderCode || (document.getElementById('invNo').textContent || '').replace(/^#/, '').trim();
+    const code = dzInvoiceReceiptCode || (document.getElementById('invReceiptCode').textContent || '').trim();
     const link = dzInvoiceReceiptUrl;
-    if (ar) return ['اسم العميل: ' + name, 'رقم الطلب: #' + code, 'رمز تأكيد الاستلام: ' + code, link ? 'رابط تأكيد الاستلام: ' + link : '', link ? 'احتفظ بالرابط واستخدم رمز تأكيد الاستلام عند استلام الطلب.' : ''].filter(Boolean).join('\n');
-    return ['Customer name: ' + name, 'Order number: #' + code, 'Receipt confirmation code: ' + code, link ? 'Secure receipt confirmation: ' + link : '', link ? 'Keep this link and use the receipt confirmation code when the order arrives.' : ''].filter(Boolean).join('\n');
+    if (ar) return ['اسم العميل: ' + name, 'رقم الطلب: #' + orderCode, 'رمز تأكيد الاستلام: ' + code, link ? 'رابط تأكيد الاستلام: ' + link : '', link ? 'احتفظ بالرابط واستخدم رمز تأكيد الاستلام عند استلام الطلب.' : ''].filter(Boolean).join('\n');
+    return ['Customer name: ' + name, 'Order number: #' + orderCode, 'Receipt confirmation code: ' + code, link ? 'Secure receipt confirmation: ' + link : '', link ? 'Keep this link and use the receipt confirmation code when the order arrives.' : ''].filter(Boolean).join('\n');
   }
   async function dzPlaceOrder() {
     const err = document.getElementById('errOrder'), btn = document.querySelector('.btn-generate'), ar = dzLang === 'ar';
@@ -2965,9 +2966,10 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
       if (!r.ok) throw new Error(j && j.message || 'fail');
       const set = (id, v) => { document.getElementById(id).textContent = v; };
       dzInvoiceOrderCode = String(j.code || ('DZ' + String(j.number).padStart(6, '0')));
+      dzInvoiceReceiptCode = String(j.receipt_code || dzInvoiceOrderCode);
       const token = String(j.receipt_token || '');
       dzInvoiceReceiptUrl = /^[0-9a-f]{64}$/i.test(token) ? new URL('/receipt/' + encodeURIComponent(token), location.origin).href : '';
-      set('invNo', '#' + dzInvoiceOrderCode); set('invReceiptCode', dzInvoiceOrderCode); const now = new Date(), loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB'; set('invDate', now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })); set('invName', val('custName')); set('invGov', val('custGovernorate')); set('invArea', window.dzAreaLabel ? window.dzAreaLabel(val('custArea')) : val('custArea')); set('invBuildingNumber', val('custBuildingNumber') || '—'); set('invPhone', val('custPhone')); set('invPhone2', val('custPhone2') || '—');
+      set('invNo', '#' + dzInvoiceOrderCode); set('invReceiptCode', dzInvoiceReceiptCode); const now = new Date(), loc = ar ? 'ar-EG-u-nu-latn' : 'en-GB'; set('invDate', now.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ' - ' + now.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' })); set('invName', val('custName')); set('invGov', val('custGovernorate')); set('invArea', window.dzAreaLabel ? window.dzAreaLabel(val('custArea')) : val('custArea')); set('invBuildingNumber', val('custBuildingNumber') || '—'); set('invPhone', val('custPhone')); set('invPhone2', val('custPhone2') || '—');
       document.getElementById('invItems').innerHTML = j.items.map((it, n) => '<div class="invoice-item"><span class="invoice-item-name">' + dzEsc(it.name) + (it.variant ? ' (' + dzEsc((ar && dzCart[n] && dzCart[n].vl && dzCart[n].vl[1]) || it.variant) + ')' : '') + (it.qty > 1 ? ' × ' + it.qty : '') + '</span><span class="invoice-item-price">$' + dzFmt(it.price * it.qty) + '</span></div>').join('');
       set('invTotal', '$' + dzFmt(j.total)); set('invShip', j.shipping ? '$' + dzFmt(j.shipping) : 'Free');
       document.getElementById('waOrder').href = 'https://wa.me/' + DZ_WA + '?text=' + encodeURIComponent(dzInvoiceShareText(ar));
