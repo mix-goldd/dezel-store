@@ -2770,6 +2770,26 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     'Naseria': [dzStreet('Naseria Street', 'شارع الناصرية'), dzOtherStreet],
     'Nakheel': [dzStreet('Al-Nakheel Main Road', 'الطريق الرئيسي بالنخيل'), dzStreet('Alexandria-Matrouh Road', 'طريق الإسكندرية مطروح'), dzOtherStreet]
   };
+  const dzAlexandriaGeneralStreets = [
+    dzStreet('Corniche Road', 'طريق الكورنيش'), dzStreet('El-Horeya Road', 'طريق الحرية'), dzStreet('Abou Qir Road', 'طريق أبو قير'),
+    dzStreet('El-Geesh Road', 'طريق الجيش'), dzStreet('Mostafa Kamel Street', 'شارع مصطفى كامل'), dzStreet('Salah Salem Street', 'شارع صلاح سالم'),
+    dzStreet('Port Said Street', 'شارع بورسعيد'), dzStreet('Saad Zaghloul Street', 'شارع سعد زغلول'), dzStreet('Safeya Zaghloul Street', 'شارع صفية زغلول'),
+    dzStreet('El-Nabi Daniel Street', 'شارع النبي دانيال'), dzStreet('Champollion Street', 'شارع شامبليون'), dzStreet('Fouad Street', 'شارع فؤاد'),
+    dzStreet('Talaat Harb Street', 'شارع طلعت حرب'), dzStreet('Taha Hussein Street', 'شارع طه حسين'), dzStreet('Palestine Street', 'شارع فلسطين'),
+    dzStreet('Beirut Street', 'شارع بيروت'), dzStreet('Kafr Abdo Street', 'شارع كفر عبده'), dzStreet('Khaled Ibn El-Waleed Street', 'شارع خالد بن الوليد'),
+    dzStreet('Kafr Al-Agamy Street', 'شارع كفر العجمي'), dzStreet('El-Hanoville Street', 'شارع الهانوفيل'), dzStreet('Ras El-Tin Street', 'شارع رأس التين'),
+    dzStreet('El-Shohadaa Street', 'شارع الشهداء'), dzStreet('Suez Canal Road', 'طريق قناة السويس'), dzStreet('Teraa Al-Mahmoudia Road', 'طريق ترعة المحمودية'),
+    dzStreet('Cairo-Alexandria Agricultural Road', 'طريق القاهرة الإسكندرية الزراعي'), dzStreet('Alexandria-Matrouh Road', 'طريق الإسكندرية مطروح'),
+    dzStreet('Damanhour Street', 'شارع دمنهور'), dzStreet('Tanta Street', 'شارع طنطا'), dzStreet('Ramsis Street', 'شارع رمسيس'),
+    dzStreet('Gamal Abdel Nasser Street', 'شارع جمال عبد الناصر'), dzStreet('Naguib Mahfouz Street', 'شارع نجيب محفوظ'),
+    dzStreet('Taha Hussein Street', 'شارع طه حسين'), dzStreet('Karmouz Street', 'شارع كرموز'), dzStreet('Wadi Al-Qamar Road', 'طريق وادي القمر'),
+    dzStreet('Petrochemicals Road', 'طريق البتروكيماويات'), dzStreet('William Hull Street', 'شارع ويليام هول'), dzStreet('Other Street', 'شارع آخر')
+  ];
+  // دليل OpenStreetMap/OpenAlfa يحتوي أسماء كثيرة لشوارع داخلية لا يمكن إسنادها بدقة لكل حي؛
+  // لذلك تظهر الشوارع العامة المؤكدة للمناطق غير المفصلة بدل عرض «شارع آخر» فقط.
+  dzAreasByGovernorate.Alexandria.forEach(area => {
+    if (!dzStreetsByArea[area]) dzStreetsByArea[area] = dzAlexandriaGeneralStreets;
+  });
   const dzAreaSelect = document.getElementById('custArea');
   const dzStreetSelect = document.getElementById('custStreet');
   const dzGovernorateSelect = document.getElementById('custGovernorate');
