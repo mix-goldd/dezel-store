@@ -2692,13 +2692,83 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
   };
   const dzAreaLabel = value => dzLang === 'ar' ? (dzAreaNamesAr[value] || value) : value;
   window.dzAreaLabel = dzAreaLabel;
+  const dzStreet = (value, ar) => [value, ar];
+  const dzOtherStreet = dzStreet('Other Street', 'شارع آخر');
+  const dzEastMainStreets = [
+    dzStreet('Corniche Road', 'طريق الكورنيش'), dzStreet('Khaled Ibn El-Waleed Street', 'شارع خالد بن الوليد'),
+    dzStreet('Gamaledin El-Dostour Street', 'شارع جمال الدين الدستور'), dzStreet('Seif Street', 'شارع سيف'),
+    dzStreet('Omar Ibn Abdel Aziz Street 2', 'شارع 2 - عمر بن عبدالعزيز'), dzStreet('El-Malek Hefni Road', 'طريق ملك حفني'),
+    dzStreet('45 Street', 'شارع 45'), dzStreet('Mostafa Kamel Street', 'شارع مصطفى كامل'), dzStreet('Sidi Bishr Street', 'شارع سيدي بشر'),
+    dzStreet('El-Geesh Road', 'طريق الجيش'), dzStreet('El-Montaza Street', 'شارع المنتزه'), dzOtherStreet
+  ];
+  const dzCentralMainStreets = [
+    dzStreet('Corniche Road', 'طريق الكورنيش'), dzStreet('El-Horeya Road', 'طريق الحرية'), dzStreet('Abou Qir Road', 'طريق أبو قير'),
+    dzStreet('Salah Salem Street', 'شارع صلاح سالم'), dzStreet('14th of May Street', 'شارع 14 مايو'), dzStreet('14th of May Bridge', 'كوبري 14 مايو'),
+    dzStreet('Saad Zaghloul Street', 'شارع سعد زغلول'), dzStreet('Safeya Zaghloul Street', 'شارع صفية زغلول'),
+    dzStreet('El-Nabi Daniel Street', 'شارع النبي دانيال'), dzStreet('Champollion Street', 'شارع شامبليون'),
+    dzStreet('Al Iskandar Al Akbar Street', 'شارع الإسكندر الأكبر'), dzStreet('El Shohadaa Street', 'شارع الشهداء'),
+    dzStreet('Suez Canal Road', 'طريق قناة السويس'), dzStreet('Other Street', 'شارع آخر')
+  ];
   const dzStreetsByArea = {
-    'Sidi Bishr': [
-      ['Khaled Ibn El-Waleed Street', 'شارع خالد بن الوليد'],
-      ['Seif Street', 'شارع سيف'],
-      ['Omar Ibn Abdel Aziz Street 2', 'شارع 2 - عمر بن عبدالعزيز'],
-      ['Other Street', 'شارع آخر']
-    ]
+    'Sidi Bishr': dzEastMainStreets,
+    'Miami': dzEastMainStreets,
+    'Victoria': dzEastMainStreets,
+    'Mandara': [...dzEastMainStreets, dzStreet('Al-Mandara Street', 'شارع المندرة')],
+    'Asafra': [...dzEastMainStreets, dzStreet('Asafra Street', 'شارع العصافرة')],
+    'Montaza': [...dzEastMainStreets, dzStreet('Al-Montaza Palace Road', 'طريق قصر المنتزه')],
+    'Al Mamurah': [...dzEastMainStreets, dzStreet('Al-Mamurah Street', 'شارع المعمورة')],
+    'Abu Qir': [...dzEastMainStreets, dzStreet('Abu Qir Street', 'شارع أبو قير')],
+    'El Soyof': [...dzEastMainStreets, dzStreet('El-Soyof Street', 'شارع السيوف')],
+    'Tosson': [...dzEastMainStreets, dzStreet('Tosson Street', 'شارع طوسون')],
+    'Awayed': [...dzEastMainStreets, dzStreet('Al-Awayed Street', 'شارع العوايد')],
+    'Smouha': [...dzCentralMainStreets, dzStreet('Victor Emanuel Street', 'شارع فيكتور إيمانويل'), dzStreet('Fawzy Moaz Street', 'شارع فوزي معاذ')],
+    'Sidi Gaber': [...dzCentralMainStreets, dzStreet('Sidi Gaber Station Street', 'شارع محطة سيدي جابر'), dzStreet('Mostafa Kamel Street', 'شارع مصطفى كامل')],
+    'Sporting': [...dzCentralMainStreets, dzStreet('Sporting Street', 'شارع سبورتنج')],
+    'Stanley': [...dzCentralMainStreets, dzStreet('Stanley Bridge Road', 'طريق كوبري ستانلي')],
+    'Gleem': [...dzCentralMainStreets, dzStreet('Gleem Street', 'شارع جليم')],
+    'San Stefano': [...dzCentralMainStreets, dzStreet('San Stefano Street', 'شارع سان ستيفانو')],
+    'Roushdy': [...dzCentralMainStreets, dzStreet('Roushdy Street', 'شارع رشدي')],
+    'Laurent': [...dzCentralMainStreets, dzStreet('Laurent Street', 'شارع لوران')],
+    'Fleming': [...dzCentralMainStreets, dzStreet('Fleming Street', 'شارع فلمينج')],
+    'Bolkly': [...dzCentralMainStreets, dzStreet('Bolkly Street', 'شارع بولكلي')],
+    'Zizinia': [...dzCentralMainStreets, dzStreet('Zizinia Street', 'شارع زيزينيا')],
+    'Saba Pasha': [...dzCentralMainStreets, dzStreet('Saba Pasha Street', 'شارع سابا باشا')],
+    'Camp Shezar': [...dzCentralMainStreets, dzStreet('Camp Shezar Street', 'شارع كامب شيزار')],
+    'Cleopatra': [...dzCentralMainStreets, dzStreet('Cleopatra Street', 'شارع كليوباترا')],
+    'Elshatby': [...dzCentralMainStreets, dzStreet('Shatby Street', 'شارع الشاطبي')],
+    'Ibrahimia': [...dzCentralMainStreets, dzStreet('Ibrahimia Street', 'شارع الإبراهيمية')],
+    'Azarita': [...dzCentralMainStreets, dzStreet('Azarita Street', 'شارع الأزاريطة')],
+    'Downtown Alexandria': dzCentralMainStreets,
+    'Mahta Alraml': [...dzCentralMainStreets, dzStreet('Fouad Street', 'شارع فؤاد')],
+    'Mansheya': [...dzCentralMainStreets, dzStreet('Al-Ghorfa Al-Togaria Street', 'شارع الغرفة التجارية')],
+    'Bahary': [...dzCentralMainStreets, dzStreet('Qaitbay Street', 'شارع قايتباي')],
+    'Anfoushi': [...dzCentralMainStreets, dzStreet('Anfoushi Street', 'شارع الأنفوشي')],
+    'Bahray Anfoshy': [...dzCentralMainStreets, dzStreet('Ras El-Tin Street', 'شارع رأس التين')],
+    'Ras El Tin': [...dzCentralMainStreets, dzStreet('Ras El-Tin Street', 'شارع رأس التين')],
+    'Elgomrok': [...dzCentralMainStreets, dzStreet('El-Gomrok Street', 'شارع الجمرك')],
+    'Bab Sharq': [...dzCentralMainStreets, dzStreet('Bab Sharq Street', 'شارع باب شرق')],
+    'Alattarin': [...dzCentralMainStreets, dzStreet('Attarine Mosque Street', 'شارع جامع العطارين')],
+    'Koum Al Dikka': [...dzCentralMainStreets, dzStreet('Koum El-Dikka Street', 'شارع كوم الدكة')],
+    'El Labban': [...dzCentralMainStreets, dzStreet('El-Labban Street', 'شارع اللبان')],
+    'Moharam Bek': [...dzCentralMainStreets, dzStreet('Moharam Bek Street', 'شارع محرم بك')],
+    'Alhadra': [...dzCentralMainStreets, dzStreet('Al-Hadra Street', 'شارع الحضرة')],
+    'Gianaclis': [...dzCentralMainStreets, dzStreet('Gianaclis Street', 'شارع جناكليس')],
+    'Bakos': [...dzCentralMainStreets, dzStreet('Bakos Street', 'شارع باكوس')],
+    'Bacchus': [...dzCentralMainStreets, dzStreet('Bacchus Street', 'شارع باكوس')],
+    'Amreya': [dzStreet('Alexandria-Cairo Desert Road', 'طريق الإسكندرية القاهرة الصحراوي'), dzStreet('Amreya Main Street', 'الشارع الرئيسي بالعامرية'), dzOtherStreet],
+    'Borg El Arab': [dzStreet('Borg El Arab Main Road', 'الطريق الرئيسي ببرج العرب'), dzStreet('Alexandria-Cairo Desert Road', 'طريق الإسكندرية القاهرة الصحراوي'), dzOtherStreet],
+    'New Borg El Arab': [dzStreet('New Borg El Arab Main Road', 'الطريق الرئيسي ببرج العرب الجديدة'), dzStreet('University Road', 'طريق الجامعة'), dzOtherStreet],
+    'Agami': [dzStreet('Agami Main Road', 'طريق العجمي الرئيسي'), dzStreet('Beyrouth Street', 'شارع بيروت'), dzStreet('El-Hanoville Street', 'شارع الهانوفيل'), dzStreet('Alexandria-Matrouh Road', 'طريق الإسكندرية مطروح'), dzOtherStreet],
+    'Dekheila': [dzStreet('Dekheila Main Road', 'طريق الدخيلة الرئيسي'), dzStreet('Alexandria-Matrouh Road', 'طريق الإسكندرية مطروح'), dzStreet('El-Mina Street', 'شارع الميناء'), dzOtherStreet],
+    'Wardian': [dzStreet('El-Wardian Street', 'شارع الورديان'), dzStreet('El-Qabbary Street', 'شارع القباري'), dzStreet('Alexandria-Cairo Agricultural Road', 'طريق الإسكندرية الزراعي'), dzOtherStreet],
+    'Gheet Alenab': [dzStreet('Gheit El-Enab Street', 'شارع غيط العنب'), dzStreet('El-Horeya Road', 'طريق الحرية'), dzOtherStreet],
+    'Kabbary': [dzStreet('El-Qabbary Street', 'شارع القباري'), dzStreet('Kabbary Bridge Road', 'طريق كوبري القباري'), dzOtherStreet],
+    'Karmooz': [dzStreet('Karmouz Street', 'شارع كرموز'), dzStreet('El-Horeya Road', 'طريق الحرية'), dzOtherStreet],
+    'Mina El-Basal': [dzStreet('Mina El-Basal Street', 'شارع مينا البصل'), dzStreet('Alexandria-Cairo Agricultural Road', 'طريق الإسكندرية الزراعي'), dzOtherStreet],
+    'Al Max': [dzStreet('El-Max Road', 'طريق المكس'), dzStreet('El-Max Street', 'شارع المكس'), dzOtherStreet],
+    'Al Mafrouza': [dzStreet('Al-Mafrouza Street', 'شارع المفروزة'), dzStreet('Corniche Road', 'طريق الكورنيش'), dzOtherStreet],
+    'Naseria': [dzStreet('Naseria Street', 'شارع الناصرية'), dzOtherStreet],
+    'Nakheel': [dzStreet('Al-Nakheel Main Road', 'الطريق الرئيسي بالنخيل'), dzStreet('Alexandria-Matrouh Road', 'طريق الإسكندرية مطروح'), dzOtherStreet]
   };
   const dzAreaSelect = document.getElementById('custArea');
   const dzStreetSelect = document.getElementById('custStreet');
