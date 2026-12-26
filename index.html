@@ -1634,6 +1634,12 @@
       </select>
       <span class="form-error" id="errArea">Required field</span>
 
+      <label for="custStreet"><span class="required-star">*</span> Street</label>
+      <select id="custStreet" required disabled>
+        <option value="">Select area first...</option>
+      </select>
+      <span class="form-error" id="errStreet">Required field</span>
+
       <label><span class="required-star">*</span> Building Number</label>
       <input type="text" id="custBuildingNumber" placeholder="Enter your building number" maxlength="80" autocomplete="address-line2" required>
       <span class="form-error" id="errBuildingNumber">Required field</span>
@@ -2043,6 +2049,7 @@
       { id: 'custName', err: 'errName' },
       { id: 'custGovernorate', err: 'errGovernorate' },
       { id: 'custArea', err: 'errArea' },
+      { id: 'custStreet', err: 'errStreet' },
       { id: 'custBuildingNumber', err: 'errBuildingNumber' },
       { id: 'custPhone', err: 'errPhone' }
     ];
@@ -2685,7 +2692,16 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
   };
   const dzAreaLabel = value => dzLang === 'ar' ? (dzAreaNamesAr[value] || value) : value;
   window.dzAreaLabel = dzAreaLabel;
+  const dzStreetsByArea = {
+    'Sidi Bishr': [
+      ['Khaled Ibn El-Waleed Street', 'شارع خالد بن الوليد'],
+      ['Seif Street', 'شارع سيف'],
+      ['Omar Ibn Abdel Aziz Street 2', 'شارع 2 - عمر بن عبدالعزيز'],
+      ['Other Street', 'شارع آخر']
+    ]
+  };
   const dzAreaSelect = document.getElementById('custArea');
+  const dzStreetSelect = document.getElementById('custStreet');
   const dzGovernorateSelect = document.getElementById('custGovernorate');
   const dzAreaEsc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function dzRefreshAreas() {
@@ -2697,9 +2713,20 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     dzAreaSelect.disabled = !gov;
     dzAreaSelect.value = areas.includes(selected) ? selected : '';
     document.getElementById('errArea').style.display = 'none';
+    dzRefreshStreets();
     if (window.dzSyncArea) window.dzSyncArea();
   }
+  function dzRefreshStreets() {
+    const area = dzAreaSelect.value;
+    const streets = dzStreetsByArea[area] || [['Other Street', 'شارع آخر']];
+    const selected = dzStreetSelect.value;
+    dzStreetSelect.innerHTML = '<option value="">' + (area ? (dzLang === 'ar' ? 'اختر الشارع...' : 'Select street...') : (dzLang === 'ar' ? 'اختر المنطقة أولًا...' : 'Select area first...')) + '</option>' + streets.map(([value, ar]) => '<option value="' + dzAreaEsc(value) + '">' + dzAreaEsc(dzLang === 'ar' ? ar : value) + '</option>').join('');
+    dzStreetSelect.disabled = !area;
+    dzStreetSelect.value = streets.some(([value]) => value === selected) ? selected : '';
+    document.getElementById('errStreet').style.display = 'none';
+  }
   dzGovernorateSelect.addEventListener('change', dzRefreshAreas);
+  dzAreaSelect.addEventListener('change', dzRefreshStreets);
   dzRefreshAreas();
 
   // ========== CUSTOM GOVERNORATE DROPDOWN ==========
@@ -2961,7 +2988,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     btn.disabled = true;
     try {
       const r = await fetch(DEZEL.url + '/rest/v1/rpc/place_order', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: DEZEL.key, Authorization: 'Bearer ' + DEZEL.key },
-        body: JSON.stringify({ p_customer: { name: val('custName'), governorate: dzGovKey(), area: val('custArea'), building_number: val('custBuildingNumber'), phone: val('custPhone'), phone2: val('custPhone2') }, p_items: dzCart.map(x => ({ id: x.id, qty: x.qty, variant: x.vid || null })) }) });
+        body: JSON.stringify({ p_customer: { name: val('custName'), governorate: dzGovKey(), area: val('custArea'), street: val('custStreet'), building_number: val('custBuildingNumber'), phone: val('custPhone'), phone2: val('custPhone2') }, p_items: dzCart.map(x => ({ id: x.id, qty: x.qty, variant: x.vid || null })) }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j && j.message || 'fail');
       const set = (id, v) => { document.getElementById(id).textContent = v; };
