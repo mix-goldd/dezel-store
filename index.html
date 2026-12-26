@@ -2790,6 +2790,10 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
   dzAreasByGovernorate.Alexandria.forEach(area => {
     if (!dzStreetsByArea[area]) dzStreetsByArea[area] = dzAlexandriaGeneralStreets;
   });
+  // المستخدم طلب شوارع فقط: نستبعد الطرق والكباري والأنفاق والممرات والحارات من الاختيارات.
+  Object.keys(dzStreetsByArea).forEach(area => {
+    dzStreetsByArea[area] = dzStreetsByArea[area].filter(([value]) => value === 'Other Street' || / Street$/.test(value));
+  });
   const dzAreaSelect = document.getElementById('custArea');
   const dzStreetSelect = document.getElementById('custStreet');
   const dzGovernorateSelect = document.getElementById('custGovernorate');
