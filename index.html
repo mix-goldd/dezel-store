@@ -650,6 +650,9 @@
     letter-spacing: 0.1em;
     display: none;
   }
+  .checkout-location-hint { display: none; color: var(--gold); font-size: 10px; line-height: 1.7; letter-spacing: 0; text-align: start; margin-top: -8px; }
+  .checkout-location-hint.show { display: block; }
+  .dz-select.needs-governorate { color: var(--gold); border-bottom-color: rgba(200,145,90,.55); }
 
   .invoice-view {
     display: none;
@@ -1633,6 +1636,7 @@
         <option value="">Select governorate first...</option>
       </select>
       <span class="form-error" id="errArea">Required field</span>
+      <span class="checkout-location-hint" id="areaGovernorateHint">Choose a governorate first to select an area.</span>
 
       <label for="custStreet"><span class="required-star">*</span> Street</label>
       <select id="custStreet" required disabled>
@@ -2809,6 +2813,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     dzAreaSelect.innerHTML = '<option value="">' + (gov ? (dzLang === 'ar' ? 'اختر المنطقة أو الحي...' : 'Select area / district...') : (dzLang === 'ar' ? 'اختر المحافظة أولًا...' : 'Select governorate first...')) + '</option>' + areas.map(area => '<option value="' + dzAreaEsc(area) + '">' + dzAreaEsc(dzAreaLabel(area)) + '</option>').join('');
     dzAreaSelect.disabled = !gov;
     dzAreaSelect.value = areas.includes(selected) ? selected : '';
+    if (gov) document.getElementById('areaGovernorateHint').classList.remove('show');
     document.getElementById('errArea').style.display = 'none';
     dzRefreshStreets();
     if (window.dzSyncArea) window.dzSyncArea();
@@ -2874,6 +2879,7 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     search.addEventListener('input', render);
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet.classList.contains('open')) { e.stopPropagation(); close(); } }, true);
     window.dzSyncSelect = sync;
+    window.dzOpenGovernorate = () => btn.click();
     sync();
   })();
 
@@ -2890,14 +2896,17 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
     sheet.innerHTML = '<div class="dz-sheet-bg"></div><div class="dz-sheet-panel"><div class="dz-sheet-grab"></div><div class="dz-sheet-title">Area / District</div><input class="dz-sheet-search" type="text" autocomplete="off"><ul class="dz-sheet-list"></ul></div>';
     document.body.appendChild(sheet);
     const search = sheet.querySelector('.dz-sheet-search'), list = sheet.querySelector('.dz-sheet-list');
+    const governorate = document.getElementById('custGovernorate');
+    const hint = document.getElementById('areaGovernorateHint');
     const sync = () => {
       const option = sel.options[sel.selectedIndex];
       const ph = sel.disabled ? (dzLang === 'ar' ? 'اختر المحافظة أولًا...' : 'Select governorate first...') : (dzLang === 'ar' ? 'اختر المنطقة أو الحي...' : 'Select area / district...');
       btn.firstChild.textContent = option && option.value ? dzAreaLabel(option.value) : ph;
       btn.classList.toggle('has-value', sel.value !== '');
-      btn.disabled = sel.disabled;
-      btn.setAttribute('aria-disabled', String(sel.disabled));
-      if (sel.disabled) { sheet.classList.remove('open'); btn.classList.remove('open'); }
+      btn.disabled = false;
+      btn.classList.toggle('needs-governorate', sel.disabled && !governorate.value);
+      btn.setAttribute('aria-disabled', 'false');
+      if (sel.disabled && governorate.value) { sheet.classList.remove('open'); btn.classList.remove('open'); }
     };
     const close = () => { sheet.classList.remove('open'); btn.classList.remove('open'); };
     const render = () => {
@@ -2920,7 +2929,12 @@ After tapping this button, choose WhatsApp from the share menu, select a chat, t
       if (!list.children.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = dzLang === 'ar' ? 'لا توجد مناطق' : 'No areas found'; list.appendChild(li); }
     };
     btn.addEventListener('click', () => {
-      if (btn.disabled) return;
+      if (!governorate.value) {
+        hint.textContent = dzLang === 'ar' ? 'لازم تختار المحافظة الأول عشان تختار المنطقة.' : 'Choose a governorate first to select an area.';
+        hint.classList.add('show');
+        if (window.dzOpenGovernorate) window.dzOpenGovernorate();
+        return;
+      }
       search.value = '';
       search.placeholder = dzLang === 'ar' ? 'ابحث عن منطقة أو حي...' : 'Search area or district...';
       render();
